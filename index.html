@@ -1,298 +1,829 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOMO STORE</title>
-    
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOMO STORE</title>
 
-    <style>
-        :root {
-            --primary: #d4a373;
-            --accent-pink: #e07a5f;
-            --bg-color: #fcf9f5;
-            --card-bg: #ffffff;
-            --text-color: #4a4a4a;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
-        body { background: var(--bg-color); color: var(--text-color); padding-bottom: 90px; }
-        
-        /* الهيدر الفخم بالألوان الهادئة */
-        .hero { 
-            background: linear-gradient(135deg, #f4ebe1 0%, #e8d7c8 100%); 
-            color: #5c4033; 
-            padding: 30px 20px; 
-            text-align: center; 
-            border-radius: 0 0 35px 35px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
-        }
-        .hero h1 { font-size: 26px; margin-bottom: 5px; font-weight: bold; letter-spacing: 1px; }
-        .hero p { font-size: 12px; opacity: 0.8; }
-        
-        /* صندوق الفيديو مع زوايا منحنية وفخمة */
-        .video-box { 
-            width: 92%; 
-            max-width: 480px; 
-            margin: 18px auto; 
-            border-radius: 20px; 
-            overflow: hidden; 
-            background: #000; 
-            box-shadow: 0 6px 18px rgba(0,0,0,0.12); 
-            border: 3px solid #f4ebe1;
-        }
-        .video-box video { width: 100%; display: block; max-height: 220px; object-fit: cover; }
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 
-        .container { padding: 15px; max-width: 500px; margin: auto; }
-        
-        /* خانة البحث بزوايا منحنية ناعمة */
-        .search-input { 
-            width: 100%; 
-            padding: 12px 18px; 
-            border-radius: 25px; 
-            border: 1px solid #e0d5cb; 
-            outline: none; 
-            font-size: 13px; 
-            margin-bottom: 15px; 
-            background: #fff; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.02); 
-        }
-        
-        .btn-group { display: flex; gap: 10px; margin-bottom: 20px; }
-        .main-btn { flex: 1; padding: 11px; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 12px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
-        .btn-pink { background: #d4a373; color: white; }
-        .btn-dark { background: #333; color: white; }
+<style>
+:root {
+  --cream:#faf7f2;
+  --beige:#eadccd;
+  --pink:#dfb9b2;
+  --brown:#755b50;
+  --dark:#171717;
+  --white:#fff;
+}
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:Tahoma,sans-serif;
+}
+body {
+  background:var(--cream);
+  color:#333;
+  padding-bottom:100px;
+}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer;border:0}
 
-        .section-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; border-right: 4px solid var(--primary); padding-right: 8px; color: #333; }
-        
-        /* الكروت والمنتجات */
-        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .card { background: var(--card-bg); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding-bottom: 10px; border: 1px solid #f0eae1; }
-        .card img { width: 100%; height: 160px; object-fit: cover; }
-        .card-body { padding: 10px; }
-        .card-title { font-size: 13px; font-weight: bold; margin-bottom: 3px; color: #333; }
-        .card-price { color: #b05743; font-weight: bold; font-size: 13px; margin-bottom: 6px; }
-        
-        /* تفاصيل المقاسات والألوان في الجنب */
-        .sizes-box { font-size: 11px; color: #777; margin-bottom: 8px; background: #faf6f0; padding: 5px 8px; border-radius: 8px; text-align: center; font-weight: bold; }
-        
-        .wa-btn { width: 100%; padding: 8px; background: #25D366; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 11px; box-shadow: 0 2px 5px rgba(37, 211, 102, 0.3); }
+.hero {
+  background:linear-gradient(135deg,#f1e5d9,#e8d4ca);
+  text-align:center;
+  padding:35px 15px 28px;
+  border-radius:0 0 35px 35px;
+  color:#5b4339;
+}
+.hero h1 {
+  font-size:29px;
+  letter-spacing:2px;
+}
+.hero p {font-size:12px;margin-top:8px}
 
-        /* شريط سفلي فاخر */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #fff; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 999; border-radius: 20px 20px 0 0; }
-        .nav-item { text-align: center; font-size: 10px; color: #777; cursor: pointer; }
-        .nav-item span { display: block; font-size: 16px; margin-bottom: 2px; }
+.container {
+  max-width:650px;
+  margin:auto;
+  padding:18px 14px;
+}
+.video-box {
+  margin:18px auto;
+  max-width:500px;
+  width:100%;
+  border-radius:24px;
+  overflow:hidden;
+  background:#222;
+}
+.video-box video {
+  width:100%;
+  display:block;
+  max-height:230px;
+  object-fit:cover;
+}
+.search {
+  width:100%;
+  padding:15px 18px;
+  border:1px solid #eaded3;
+  border-radius:30px;
+  background:white;
+  outline:none;
+  margin-bottom:15px;
+}
+.actions {
+  display:flex;
+  gap:10px;
+  margin-bottom:22px;
+}
+.btn {
+  padding:12px;
+  border-radius:25px;
+  font-weight:bold;
+  flex:1;
+}
+.btn-main {background:var(--brown);color:white}
+.btn-dark {background:#171717;color:white}
+.section-title {
+  font-size:18px;
+  margin:20px 0 14px;
+  border-right:4px solid var(--pink);
+  padding-right:10px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.card {
+  background:white;
+  border-radius:22px;
+  overflow:hidden;
+  border:1px solid #eee5dd;
+  box-shadow:0 4px 15px #00000009;
+}
+.card img {
+  width:100%;
+  height:175px;
+  object-fit:cover;
+  background:#eee;
+}
+.card-body {padding:11px}
+.card-title {font-size:13px;font-weight:bold}
+.price {
+  color:#a65f51;
+  font-weight:bold;
+  margin:8px 0;
+}
+.details {
+  background:#faf4ef;
+  border-radius:12px;
+  padding:8px;
+  font-size:11px;
+  margin-bottom:9px;
+  line-height:1.8;
+}
+.card-buttons {
+  display:flex;
+  gap:6px;
+}
+.order-btn {
+  flex:1;
+  background:#222;
+  color:white;
+  padding:9px 5px;
+  border-radius:12px;
+  font-size:11px;
+}
+.heart-btn {
+  background:#f7e9e6;
+  color:#a34f4f;
+  border-radius:12px;
+  padding:8px 11px;
+  font-size:17px;
+}
+.empty {
+  text-align:center;
+  padding:35px 10px;
+  color:#888;
+  grid-column:1/-1;
+}
+.bottom-nav {
+  position:fixed;
+  bottom:12px;
+  left:4%;
+  width:92%;
+  background:#171717;
+  color:white;
+  border-radius:25px;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 5px;
+  z-index:100;
+  box-shadow:0 5px 20px #0003;
+}
+.nav-item {
+  text-align:center;
+  font-size:10px;
+  color:#ddd;
+  cursor:pointer;
+}
+.nav-item span {
+  display:block;
+  font-size:19px;
+  margin-bottom:4px;
+}
+.nav-item.active {color:#e8c7b7}
 
-        /* لوحة التحكم */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-box { background: white; width: 92%; max-width: 400px; border-radius: 20px; padding: 20px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
-        .close-x { background: none; border: none; font-size: 20px; cursor: pointer; color: #777; }
-        .f-group { margin-bottom: 12px; }
-        .f-group label { display: block; font-size: 11px; font-weight: bold; margin-bottom: 4px; color: #555; }
-        .f-control { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 10px; font-size: 12px; outline: none; }
-    </style>
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0008;
+  z-index:200;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+.modal-box {
+  background:white;
+  width:100%;
+  max-width:430px;
+  max-height:88vh;
+  overflow:auto;
+  padding:20px;
+  border-radius:25px;
+}
+.modal-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+}
+.close {
+  background:#f4e9e5;
+  padding:7px 12px;
+  border-radius:50%;
+  font-size:18px;
+}
+.field {margin-bottom:13px}
+.field label {
+  display:block;
+  font-size:12px;
+  margin-bottom:6px;
+  font-weight:bold;
+}
+.field input,.field select,.field textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid #e5d9d0;
+  border-radius:12px;
+  outline:none;
+  background:#fff;
+}
+.full-btn {
+  width:100%;
+  background:#171717;
+  color:white;
+  padding:13px;
+  border-radius:14px;
+  margin-top:8px;
+}
+.total {
+  background:#f6eee8;
+  padding:15px;
+  border-radius:15px;
+  margin:15px 0;
+  font-weight:bold;
+}
+.item-row {
+  padding:12px 0;
+  border-bottom:1px solid #eee;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  font-size:13px;
+}
+.small-btn {
+  background:#eee;
+  border-radius:10px;
+  padding:7px 10px;
+}
+</style>
 </head>
+
 <body>
 
-    <div class="hero">
-        <h1>MOMO STORE</h1>
-        <p>Feminine • Elegant • New Collection</p>
+<header class="hero">
+  <h1>MOMO STORE</h1>
+  <p>Feminine • Elegant • New Collection</p>
+</header>
+
+<div class="video-box">
+  <video id="displayVideo" controls autoplay muted loop playsinline>
+    <source src="https://www.w3schools.com/html/mov_bbb.mp4">
+  </video>
+</div>
+
+<main class="container">
+
+  <input class="search" id="searchBox"
+    placeholder="ابحث عن المنتج اللي بتحبه..."
+    oninput="filterProducts()">
+
+  <div class="actions">
+    <button class="btn btn-main" onclick="openCart()">🛒 السلة (<span id="cartCount">0</span>)</button>
+    <button class="btn btn-dark" onclick="adminLogin()">⚙️ الإدارة</button>
+  </div>
+
+  <h3 class="section-title">✨ أحدث المنتجات</h3>
+  <div class="grid" id="productsGrid">
+    <div class="empty">جاري تحميل المنتجات...</div>
+  </div>
+
+  <h3 class="section-title">💗 منتجاتك المفضلة</h3>
+  <div class="grid" id="favoritesGrid">
+    <div class="empty">لم تضف منتجات للمفضلة بعد</div>
+  </div>
+
+  <h3 class="section-title">📦 متابعة طلبك</h3>
+  <div class="field">
+    <input id="trackId" placeholder="اكتب رقم الطلب هنا">
+  </div>
+  <button class="full-btn" onclick="trackOrder()">متابعة الطلب</button>
+  <div id="trackResult"></div>
+
+  <h3 class="section-title">💬 خدمة العملاء</h3>
+  <p style="font-size:13px;line-height:2">
+    عندك سؤال أو محتاج مساعدة؟ تواصل معانا مباشرة عبر واتساب.
+  </p>
+  <button class="full-btn" onclick="contactStore()">تواصل مع MOMO STORE</button>
+
+</main>
+
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="goHome()">
+    <span>⌂</span>الرئيسية
+  </div>
+  <div class="nav-item" onclick="openCart()">
+    <span>🛒</span>السلة
+  </div>
+  <div class="nav-item" onclick="showFavorites()">
+    <span>♡</span>المفضلة
+  </div>
+  <div class="nav-item" onclick="adminLogin()">
+    <span>⚙</span>الإدارة
+  </div>
+</nav>
+
+<!-- نافذة تفاصيل المنتج -->
+<div class="modal" id="productModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>تفاصيل المنتج</h3>
+      <button class="close" onclick="closeModal('productModal')">×</button>
+    </div>
+    <div id="productInfo"></div>
+
+    <div class="field">
+      <label>اختار اللون</label>
+      <select id="selectedColor"></select>
+    </div>
+    <div class="field">
+      <label>اختار المقاس</label>
+      <select id="selectedSize">
+        <option value="">اختر المقاس</option>
+        <option>S</option><option>M</option>
+        <option>L</option><option>XL</option>
+        <option>2XL</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>الكمية</label>
+      <input type="number" id="quantity" value="1" min="1">
+    </div>
+    <button class="full-btn" onclick="addToCart()">إضافة للسلة 🛒</button>
+  </div>
+</div>
+
+<!-- نافذة السلة -->
+<div class="modal" id="cartModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🛒 سلة المشتريات</h3>
+      <button class="close" onclick="closeModal('cartModal')">×</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="total" id="cartTotal">الإجمالي: 0 جنيه</div>
+    <div class="field">
+      <label>اسمك</label>
+      <input id="customerName" placeholder="اكتب اسمك">
+    </div>
+    <div class="field">
+      <label>رقم الهاتف</label>
+      <input id="customerPhone" placeholder="رقم الموبايل" type="tel">
+    </div>
+    <div class="field">
+      <label>العنوان بالتفصيل</label>
+      <textarea id="customerAddress" placeholder="المحافظة والمنطقة والعنوان"></textarea>
+    </div>
+    <button class="full-btn" onclick="checkout()">تأكيد الطلب وإرساله</button>
+  </div>
+</div>
+
+<!-- لوحة الإدارة -->
+<div class="modal" id="adminModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>لوحة إدارة المتجر</h3>
+      <button class="close" onclick="closeModal('adminModal')">×</button>
     </div>
 
-    <!-- فيديو الواجهة -->
-    <div class="video-box">
-        <video id="displayVideo" controls autoplay muted loop>
-            <source src="" type="video/mp4">
-            متصفحك لا يدعم عرض الفيديو
-        </video>
+    <h4 style="margin-bottom:12px">إضافة منتج جديد</h4>
+
+    <div class="field">
+      <label>اسم المنتج</label>
+      <input id="inName" placeholder="اسم المنتج">
     </div>
-
-    <div class="container">
-        <input type="text" class="search-input" placeholder="ابحث عن فستان، بلوزة، عباية..." id="searchBox" oninput="filterItems()">
-        
-        <div class="btn-group">
-            <button class="main-btn btn-pink" onclick="alert('سلة المشتريات فارغة حالياً.')">🛒 سلة المشتريات</button>
-            <button class="main-btn btn-dark" onclick="adminLogin()">🔐 دخول الإدارة</button>
-        </div>
-
-        <div class="section-title">قائمة المنتجات</div>
-        <div class="grid" id="productsGrid"></div>
+    <div class="field">
+      <label>السعر بالجنيه</label>
+      <input id="inPrice" type="number" placeholder="السعر">
     </div>
-
-    <div class="bottom-nav">
-        <div class="nav-item" onclick="window.scrollTo(0,0)"><span>🏠</span>الرئيسية</div>
-        <div class="nav-item" onclick="adminLogin()"><span>⚙️</span>الإدارة</div>
-        <div class="nav-item" onclick="alert('المفضلة فارغة')"><span>❤️</span>المفضلة</div>
-        <div class="nav-item" onclick="alert('السلة فارغة')"><span>🛒</span>السلة</div>
+    <div class="field">
+      <label>الألوان المتاحة (افصل بينها بفاصلة)</label>
+      <input id="inColors" placeholder="أسود, بيج, أبيض">
     </div>
-
-    <div class="modal" id="adminModal">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h3 style="font-size: 14px;">لوحة التحكم المتكاملة</h3>
-                <button class="close-x" onclick="closeAdmin()">&times;</button>
-            </div>
-            
-            <div class="f-group">
-                <label>رفع فيديو الواجهة من جهازك مباشرة 🎥</label>
-                <input type="file" class="f-control" accept="video/*" id="vidFile">
-                <button class="main-btn btn-pink" style="width:100%; margin-top:6px;" onclick="saveVideoFile()">حفظ وتحديث الفيديو 🚀</button>
-            </div>
-
-            <hr style="margin: 15px 0; border:0; border-top:1px solid #eee;">
-
-            <h4 style="font-size: 12px; margin-bottom: 8px;">إضافة منتج جديد مع الألوان والمقاسات</h4>
-            <div class="f-group">
-                <label>اسم المنتج</label>
-                <input type="text" class="f-control" id="inName" placeholder="مثال: فستان راقي">
-            </div>
-            <div class="f-group">
-                <label>السعر (ج.م)</label>
-                <input type="number" class="f-control" id="inPrice" placeholder="899">
-            </div>
-            <div class="f-group">
-                <label>الألوان والمقاسات (في الجنب)</label>
-                <input type="text" class="f-control" id="inSizes" value="S • M • L • XL • 2XL (أسود / بيج)">
-            </div>
-            <div class="f-group">
-                <label>صورة المنتج من الجهاز 🖼️</label>
-                <input type="file" class="f-control" accept="image/*" id="inImgFile">
-            </div>
-            <button class="main-btn btn-pink" style="width:100%; padding: 11px;" onclick="addNewProduct()">إضافة المنتج بقاعدة البيانات ✅</button>
-        </div>
+    <div class="field">
+      <label>المقاسات المتاحة</label>
+      <input id="inSizes" placeholder="S, M, L, XL">
     </div>
+    <div class="field">
+      <label>رابط صورة المنتج</label>
+      <input id="inImg" placeholder="رابط الصورة">
+    </div>
+    <button class="full-btn" onclick="addProduct()">حفظ المنتج</button>
 
-    <script>
-        const firebaseConfig = {
-            databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com/"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
+    <hr style="margin:20px 0;border:0;border-top:1px solid #eee">
 
-        let list = [];
+    <h4 style="margin-bottom:10px">تحديث فيديو الواجهة</h4>
+    <div class="field">
+      <label>رابط فيديو مباشر</label>
+      <input id="videoUrl" placeholder="رابط الفيديو">
+    </div>
+    <button class="full-btn" onclick="saveVideo()">حفظ الفيديو</button>
+  </div>
+</div>
 
-        db.ref('store/products').on('value', (snapshot) => {
-            const data = snapshot.val();
-            list = data ? Object.values(data) : [
-                { id: 1, name: 'فستان راقي وردي', price: '899', sizes: 'S • M • L • XL (بينك / بيج)', img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400' },
-                { id: 2, name: 'بلوزة كتان أنيقة', price: '450', sizes: 'S • M • L • XL • 2XL (أبيض / أسود)', img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400' }
-            ];
-            render(list);
-        });
+<script>
+// إعداد Firebase
+const firebaseConfig = {
+  databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com/"
+};
 
-        db.ref('store/heroVideo').on('value', (snapshot) => {
-            const vUrl = snapshot.val();
-            if(vUrl) {
-                document.getElementById('displayVideo').src = vUrl;
-            } else {
-                document.getElementById('displayVideo').src = "https://www.w3schools.com/html/mov_bbb.mp4";
-            }
-        });
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.database();
 
-        function render(items) {
-            let grid = document.getElementById('productsGrid');
-            grid.innerHTML = '';
-            items.forEach(p => {
-                grid.innerHTML += `
-                    <div class="card">
-                        <img src="${p.img}" alt="${p.name}">
-                        <div class="card-body">
-                            <div class="card-title">${p.name}</div>
-                            <div class="card-price">${p.price} EGP</div>
-                            <div class="sizes-box">${p.sizes || 'S • M • L • XL'}</div>
-                            <button class="wa-btn" onclick="orderWA('${p.name}', '${p.price}')">طلب عبر واتساب 💬</button>
-                        </div>
-                    </div>
-                `;
-            });
-        }
+// رقم واتساب المتجر
+const STORE_PHONE = "201080174906";
 
-        function filterItems() {
-            let query = document.getElementById('searchBox').value.toLowerCase();
-            let filtered = list.filter(p => p.name.toLowerCase().includes(query));
-            render(filtered);
-        }
+let products = [];
+let cart = JSON.parse(localStorage.getItem("momoCart") || "[]");
+let favorites = JSON.parse(localStorage.getItem("momoFavorites") || "[]");
+let selectedProduct = null;
 
-        function adminLogin() {
-            let pin = prompt("أدخل كلمة المرور (افتراضي: 1234):");
-            if (pin === "1234") {
-                document.getElementById('adminModal').style.display = 'flex';
-            } else if (pin !== null) {
-                alert("كلمة المرور خطأ!");
-            }
-        }
+function saveLocal() {
+  localStorage.setItem("momoCart", JSON.stringify(cart));
+  localStorage.setItem("momoFavorites", JSON.stringify(favorites));
+  updateCartCount();
+}
 
-        function closeAdmin() {
-            document.getElementById('adminModal').style.display = 'none';
-        }
+function updateCartCount() {
+  document.getElementById("cartCount").textContent =
+    cart.reduce((sum,item) => sum + Number(item.qty), 0);
+}
 
-        function addNewProduct() {
-            let name = document.getElementById('inName').value;
-            let price = document.getElementById('inPrice').value;
-            let sizes = document.getElementById('inSizes').value;
-            let fileInput = document.getElementById('inImgFile').files[0];
+// تحميل المنتجات
+db.ref("store/products").on("value", snapshot => {
+  const data = snapshot.val();
+  products = data ? Object.values(data) : [
+    {
+      id:1,
+      name:"فستان راقي وردي",
+      price:899,
+      sizes:"S, M, L, XL",
+      colors:"وردي, بيج",
+      img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"
+    },
+    {
+      id:2,
+      name:"بلوزة كتان أنيقة",
+      price:450,
+      sizes:"S, M, L, XL",
+      colors:"أبيض, أسود",
+      img:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500"
+    }
+  ];
+  filterProducts();
+});
 
-            if(!name || !price) {
-                alert("اكتب اسم المنتج والسعر!");
-                return;
-            }
+// تحميل فيديو الواجهة
+db.ref("store/heroVideo").on("value", snapshot => {
+  const url = snapshot.val();
+  if(url) {
+    document.getElementById("displayVideo").src = url;
+  }
+});
 
-            if(fileInput) {
-                let reader = new FileReader();
-                reader.onload = function(e) {
-                    saveToFirebase(name, price, sizes, e.target.result);
-                };
-                reader.readAsDataURL(fileInput);
-            } else {
-                saveToFirebase(name, price, sizes, 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400');
-            }
-        }
+// عرض المنتجات
+function render(items, elementId) {
+  const grid = document.getElementById(elementId);
+  grid.innerHTML = "";
 
-        function saveToFirebase(name, price, sizes, imgSrc) {
-            let newId = Date.now();
-            db.ref('store/products/' + newId).set({
-                id: newId,
-                name: name,
-                price: price,
-                sizes: sizes,
-                img: imgSrc
-            }, (error) => {
-                if (!error) {
-                    alert("تم إضافة المنتج بنجاح وحفظه في القاعدة! 🔥");
-                    document.getElementById('inName').value = '';
-                    document.getElementById('inPrice').value = '';
-                    closeAdmin();
-                } else {
-                    alert("حدث خطأ أثناء الحفظ.");
-                }
-            });
-        }
+  if(!items.length) {
+    grid.innerHTML = '<div class="empty">لا توجد منتجات هنا حالياً</div>';
+    return;
+  }
 
-        function saveVideoFile() {
-            let vFile = document.getElementById('vidFile').files[0];
-            if(vFile) {
-                let reader = new FileReader();
-                reader.onload = function(e) {
-                    db.ref('store/heroVideo').set(e.target.result, (error) => {
-                        if(!error) {
-                            alert("تم رفع وحفظ الفيديو بنجاح! 🎥");
-                            closeAdmin();
-                        }
-                    });
-                };
-                reader.readAsDataURL(vFile);
-            } else {
-                alert("اختر ملف فيديو أولاً من جهازك.");
-            }
-        }
+  items.forEach(p => {
+    const isFav = favorites.includes(String(p.id));
 
-        function orderWA(n, p) {
-            let text = encodeURIComponent(`مرحباً، أريد طلب المنتج: ${n} بسعر ${p} EGP`);
-            window.open(`https://wa.me/201080174906?text=${text}`, '_blank');
-        }
-    </script>
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.src = p.img || "";
+    img.alt = p.name || "منتج";
+    img.onerror = () => img.style.display = "none";
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const name = document.createElement("div");
+    name.className = "card-title";
+    name.textContent = p.name;
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = Number(p.price).toLocaleString("ar-EG") + " جنيه";
+
+    const details = document.createElement("div");
+    details.className = "details";
+    details.textContent =
+      "الألوان: " + (p.colors || "متاحة حسب المنتج") +
+      "\nالمقاسات: " + (p.sizes || "S, M, L, XL");
+
+    const buttons = document.createElement("div");
+    buttons.className = "card-buttons";
+
+    const order = document.createElement("button");
+    order.className = "order-btn";
+    order.textContent = "اختار المنتج";
+    order.onclick = () => openProduct(p.id);
+
+    const heart = document.createElement("button");
+    heart.className = "heart-btn";
+    heart.textContent = isFav ? "♥" : "♡";
+    heart.onclick = () => toggleFavorite(p.id);
+
+    buttons.append(order, heart);
+    body.append(name, price, details, buttons);
+    card.append(img, body);
+    grid.appendChild(card);
+  });
+}
+
+function filterProducts() {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const filtered = products.filter(p =>
+    String(p.name).toLowerCase().includes(q)
+  );
+  render(filtered, "productsGrid");
+  render(products.filter(p => favorites.includes(String(p.id))), "favoritesGrid");
+}
+
+// المفضلة
+function toggleFavorite(id) {
+  id = String(id);
+  if(favorites.includes(id)) {
+    favorites = favorites.filter(x => x !== id);
+  } else {
+    favorites.push(id);
+  }
+  saveLocal();
+  filterProducts();
+}
+
+function showFavorites() {
+  document.getElementById("favoritesGrid").scrollIntoView({behavior:"smooth"});
+}
+
+// تفاصيل المنتج
+function openProduct(id) {
+  selectedProduct = products.find(p => String(p.id) === String(id));
+  if(!selectedProduct) return;
+
+  document.getElementById("productInfo").textContent =
+    selectedProduct.name + " - " + selectedProduct.price + " جنيه";
+
+  const colors = (selectedProduct.colors || "أسود, بيج, أبيض")
+    .split(",").map(x => x.trim()).filter(Boolean);
+
+  document.getElementById("selectedColor").innerHTML =
+    '<option value="">اختر اللون</option>' +
+    colors.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+  const sizes = (selectedProduct.sizes || "S, M, L, XL")
+    .split(",").map(x => x.trim()).filter(Boolean);
+
+  document.getElementById("selectedSize").innerHTML =
+    '<option value="">اختر المقاس</option>' +
+    sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+  document.getElementById("quantity").value = 1;
+  openModal("productModal");
+}
+
+function addToCart() {
+  if(!selectedProduct) return;
+
+  const color = document.getElementById("selectedColor").value;
+  const size = document.getElementById("selectedSize").value;
+  const qty = Number(document.getElementById("quantity").value);
+
+  if(!color || !size || !Number.isInteger(qty) || qty < 1) {
+    alert("اختار اللون والمقاس والكمية بشكل صحيح");
+    return;
+  }
+
+  cart.push({
+    id:selectedProduct.id,
+    name:selectedProduct.name,
+    price:Number(selectedProduct.price),
+    color,size,qty
+  });
+
+  saveLocal();
+  closeModal("productModal");
+  alert("تمت إضافة المنتج للسلة ❤️");
+}
+
+// السلة
+function openCart() {
+  renderCart();
+  openModal("cartModal");
+}
+
+function renderCart() {
+  const box = document.getElementById("cartItems");
+  box.innerHTML = "";
+
+  let total = 0;
+
+  if(!cart.length) {
+    box.innerHTML = '<div class="empty">السلة فارغة حالياً</div>';
+  }
+
+  cart.forEach((item,index) => {
+    total += item.price * item.qty;
+
+    const row = document.createElement("div");
+    row.className = "item-row";
+
+    const info = document.createElement("span");
+    info.textContent =
+      item.name + " | " + item.color + " | " + item.size +
+      " | الكمية: " + item.qty;
+
+    const remove = document.createElement("button");
+    remove.className = "small-btn";
+    remove.textContent = "حذف";
+    remove.onclick = () => {
+      cart.splice(index,1);
+      saveLocal();
+      renderCart();
+    };
+
+    row.append(info,remove);
+    box.appendChild(row);
+  });
+
+  document.getElementById("cartTotal").textContent =
+    "الإجمالي: " + total.toLocaleString("ar-EG") + " جنيه";
+}
+
+function checkout() {
+  if(!cart.length) {
+    alert("السلة فارغة");
+    return;
+  }
+
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
+
+  if(!name || !phone || !address) {
+    alert("من فضلك اكتب الاسم ورقم الهاتف والعنوان");
+    return;
+  }
+
+  const total = cart.reduce((s,p) => s + p.price*p.qty,0);
+  const orderId = "MOMO" + Date.now();
+
+  const order = {
+    orderId,
+    name,
+    phone,
+    address,
+    products:cart,
+    total,
+    status:"طلب جديد",
+    createdAt:Date.now()
+  };
+
+  db.ref("store/orders/" + orderId).set(order)
+  .then(() => {
+    let message =
+      "مرحباً MOMO STORE، أريد تأكيد طلبي.\n" +
+      "رقم الطلب: " + orderId + "\n" +
+      "الاسم: " + name + "\n" +
+      "الهاتف: " + phone + "\n" +
+      "العنوان: " + address + "\n\n";
+
+    cart.forEach(p => {
+      message += p.name + " - " + p.color + " - " +
+        p.size + " - الكمية " + p.qty + "\n";
+    });
+
+    message += "\nالإجمالي: " + total + " جنيه";
+
+    cart = [];
+    saveLocal();
+    closeModal("cartModal");
+
+    document.getElementById("trackId").value = orderId;
+
+    window.open(
+      "https://wa.me/" + STORE_PHONE + "?text=" +
+      encodeURIComponent(message),
+      "_blank"
+    );
+
+    alert("تم تسجيل طلبك. احتفظ برقم الطلب: " + orderId);
+  })
+  .catch(error => {
+    alert("تعذر حفظ الطلب. راجع اتصال Firebase وإعدادات القاعدة.");
+    console.error(error);
+  });
+}
+
+// متابعة الطلب
+function trackOrder() {
+  const id = document.getElementById("trackId").value.trim();
+  const result = document.getElementById("trackResult");
+
+  if(!id) {
+    result.textContent = "اكتب رقم الطلب أولاً";
+    return;
+  }
+
+  result.textContent = "جاري البحث...";
+
+  db.ref("store/orders/" + id).once("value")
+  .then(snapshot => {
+    const order = snapshot.val();
+
+    if(!order) {
+      result.textContent = "لم يتم العثور على الطلب";
+      return;
+    }
+
+    result.textContent =
+      "رقم الطلب: " + order.orderId +
+      " — حالة الطلب: " + order.status;
+  })
+  .catch(() => {
+    result.textContent = "تعذر الوصول للطلب حالياً";
+  });
+}
+
+// لوحة الإدارة
+function adminLogin() {
+  const pin = prompt("أدخل كلمة مرور الإدارة:");
+  if(pin === "1234") {
+    openModal("adminModal");
+  } else if(pin !== null) {
+    alert("كلمة المرور غير صحيحة");
+  }
+}
+
+function addProduct() {
+  const name = document.getElementById("inName").value.trim();
+  const price = Number(document.getElementById("inPrice").value);
+  const colors = document.getElementById("inColors").value.trim();
+  const sizes = document.getElementById("inSizes").value.trim();
+  const img = document.getElementById("inImg").value.trim();
+
+  if(!name || !price || price <= 0 || !img) {
+    alert("اكتب اسم المنتج والسعر ورابط الصورة");
+    return;
+  }
+
+  const id = Date.now();
+
+  db.ref("store/products/" + id).set({
+    id,name,price,colors,sizes,img
+  }).then(() => {
+    alert("تم إضافة المنتج بنجاح ❤️");
+    ["inName","inPrice","inColors","inSizes","inImg"].forEach(id =>
+      document.getElementById(id).value = ""
+    );
+  }).catch(() => alert("حدث خطأ أثناء حفظ المنتج"));
+}
+
+function saveVideo() {
+  const url = document.getElementById("videoUrl").value.trim();
+  if(!url) {
+    alert("اكتب رابط الفيديو");
+    return;
+  }
+
+  db.ref("store/heroVideo").set(url)
+  .then(() => alert("تم تحديث الفيديو"))
+  .catch(() => alert("تعذر حفظ الفيديو"));
+}
+
+// أدوات مساعدة
+function contactStore() {
+  window.open("https://wa.me/" + STORE_PHONE, "_blank");
+}
+
+function goHome() {
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function openModal(id) {
+  document.getElementById(id).style.display = "flex";
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = "none";
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
+  })[char]);
+}
+
+updateCartCount();
+</script>
+
 </body>
-</html>
+      </html>
+          
