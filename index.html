@@ -1,345 +1,197 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MOMO STORE</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #fdf2f0; padding-bottom: 100px; }
-    .hero { position: relative; height: 280px; background: #111; overflow: hidden; border-bottom-left-radius: 32px; border-bottom-right-radius: 32px; box-shadow: 0 8px 20px rgba(240,106,138,.15); }
-    .hero video { width: 100%; height: 100%; object-fit: cover; }
-    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.35) 65%, #fdf2f0 100%); pointer-events: none; }
-    .hero div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; z-index: 2; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.4); text-align: center; padding: 0 15px; }
-    .hero h1 { font-size: 32px; margin-bottom: 5px; }
-    .top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
-    .top b { font-size: 18px; color: #333; cursor: pointer; }
-    .top button, .add, .buy { background: #f06a8a; color: #fff; border: 0; padding: 10px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; }
-    .search { margin: 0 12px; background: #fff; padding: 10px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.03); }
-    .search input { border: 0; width: 100%; outline: 0; font-size: 14px; background: transparent; }
-    .cats { display: flex; gap: 6px; padding: 12px; overflow-x: auto; scrollbar-width: none; }
-    .cats::-webkit-scrollbar { display: none; }
-    .cats button { background: #fff; border: 1px solid #e8c9c0; padding: 7px 14px; border-radius: 20px; white-space: nowrap; cursor: pointer; color: #555; }
-    .cats button.on { background: #f06a8a; color: #fff; border-color: #f06a8a; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
-    .card { background: #fff; border-radius: 16px; padding: 8px; text-align: center; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,.04); display: flex; flex-direction: column; justify-content: space-between; }
-    .card img { width: 100%; height: 170px; object-fit: cover; border-radius: 10px; cursor: pointer; }
-    .price { color: #d94f70; font-weight: bold; margin: 4px 0; font-size: 14px; }
-    .fav { position: absolute; top: 12px; left: 12px; background: #fff; border: 0; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,.1); display: flex; align-items: center; justify-content: center; }
-    .row { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin: 5px 0; }
-    .color { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #ddd; cursor: pointer; }
-    .color.sel { box-shadow: 0 0 0 2px #f06a8a; }
-    .size { border: 1px solid #ddd; padding: 3px 6px; border-radius: 7px; font-size: 11px; background: #fff; cursor: pointer; }
-    .size.sel { background: #000; color: #fff; border-color: #000; }
-    .add { background: #00b86b; width: 100%; border-radius: 10px; cursor: pointer; margin-top: 4px; padding: 8px; font-size: 13px; }
-    .wa { background: #25D366; color: #fff; border: 0; width: 100%; padding: 7px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 13px; margin-top: 4px; }
-    .page { display: none; padding: 0 12px; }
-    .page.show { display: block; }
-    .item { background: #fff; padding: 8px; border-radius: 10px; display: flex; gap: 8px; margin-bottom: 8px; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,.03); }
-    .item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
-    .buy { background: #25D366; width: 100%; padding: 13px; cursor: pointer; margin-top: 10px; }
-    .nav { position: fixed; bottom: 10px; left: 10px; right: 10px; background: #fff2e9; border: 1px solid #e8c9c0; display: flex; justify-content: space-around; padding: 8px 0; z-index: 9999; border-radius: 25px; box-shadow: 0 4px 15px rgba(0,0,0,.15); }
-    .nav div { text-align: center; font-size: 11px; color: #666; cursor: pointer; flex: 1; user-select: none; }
-    .nav .on { color: #d94f70; font-weight: bold; }
-    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 10000; display: none; align-items: center; justify-content: center; padding: 10px; }
-    .overlay.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 700px; border-radius: 16px; max-height: 92vh; overflow: auto; }
-    .mhead { padding: 12px; display: flex; justify-content: space-between; background: #fdf2f0; align-items: center; }
-    .field { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd; margin-bottom: 8px; background: #fff; outline: 0; }
-    .toast { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 13px; z-index: 20000; opacity: 0; pointer-events: none; transition: .3s; }
-    .toast.show { opacity: 1; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOMO STORE</title>
+    <style>
+        :root {
+            --primary: #e91e63;
+            --bg-gradient: linear-gradient(135deg, #111 0%, #333 100%);
+            --card-bg: #fff;
+            --text-color: #333;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
+        body { background: #f8f9fa; color: var(--text-color); padding-bottom: 80px; }
+        
+        .hero { background: var(--bg-gradient); color: white; padding: 25px 20px; text-align: center; border-radius: 0 0 25px 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .hero h1 { font-size: 24px; margin-bottom: 5px; font-weight: bold; }
+        .hero p { font-size: 13px; opacity: 0.85; }
+        
+        .video-box { width: 92%; max-width: 480px; margin: 15px auto; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .video-box video { width: 100%; display: block; max-height: 220px; object-fit: cover; }
+
+        .container { padding: 15px; max-width: 500px; margin: auto; }
+        .search-input { width: 100%; padding: 12px 16px; border-radius: 20px; border: 1px solid #ddd; outline: none; font-size: 13px; margin-bottom: 15px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+        
+        .btn-group { display: flex; gap: 8px; margin-bottom: 20px; }
+        .main-btn { flex: 1; padding: 10px; border: none; border-radius: 18px; font-weight: bold; cursor: pointer; font-size: 12px; text-align: center; }
+        .btn-pink { background: var(--primary); color: white; }
+        .btn-dark { background: #222; color: white; }
+
+        .section-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; border-right: 4px solid var(--primary); padding-right: 8px; color: #222; }
+        
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .card { background: var(--card-bg); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.06); padding-bottom: 8px; }
+        .card img { width: 100%; height: 150px; object-fit: cover; }
+        .card-body { padding: 8px; }
+        .card-title { font-size: 13px; font-weight: bold; margin-bottom: 3px; color: #333; }
+        .card-price { color: var(--primary); font-weight: bold; font-size: 13px; margin-bottom: 6px; }
+        .wa-btn { width: 100%; padding: 7px; background: #25D366; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 11px; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: white; width: 92%; max-width: 400px; border-radius: 12px; padding: 18px; max-height: 80vh; overflow-y: auto; }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        .close-x { background: none; border: none; font-size: 18px; cursor: pointer; color: #777; }
+        .f-group { margin-bottom: 10px; }
+        .f-group label { display: block; font-size: 11px; font-weight: bold; margin-bottom: 4px; color: #555; }
+        .f-control { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; outline: none; }
+    </style>
 </head>
 <body>
 
-  <div id="home">
     <div class="hero">
-      <video id="heroVid" autoplay muted loop playsinline src="52344edb409a4cfe2e12bf2279598102.mp4"></video>
-      <div>
         <h1>MOMO STORE</h1>
-        <p>تشكيلة جديدة 🔥</p>
-      </div>
+        <p>أحدث الموديلات العصرية 🔥</p>
     </div>
-    <div class="top">
-      <b onclick="tap()">MOMO STORE ❤️</b>
-      <button onclick="go('cart')">🛒 السلة (<span id="count">0</span>)</button>
+
+    <div class="video-box">
+        <video id="displayVideo" controls autoplay muted loop>
+            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+            متصفحك لا يدعم الفيديو
+        </video>
     </div>
-    <div class="search">
-      <input id="s" placeholder="دور على فستان أو موديل..." oninput="showProducts()">
+
+    <div class="container">
+        <input type="text" class="search-input" placeholder="ابحث عن منتج..." id="searchBox" oninput="filterItems()">
+        
+        <div class="btn-group">
+            <button class="main-btn btn-pink" onclick="alert('السلة فارغة حالياً، استخدم أزرار واتساب للطلب المباشر.')">🛒 السلة</button>
+            <button class="main-btn btn-dark" onclick="adminLogin()">🔐 دخول الإدارة</button>
+        </div>
+
+        <div class="section-title">قائمة المنتجات</div>
+        <div class="grid" id="productsGrid"></div>
     </div>
-    <div class="cats" id="cats"></div>
-    <div style="padding:0 12px 8px; display:flex; justify-content:space-between; align-items:center;">
-      <b>أحسن اختياراتنا</b> 
-      <span id="cnt" style="color:#777;font-size:12px"></span>
+
+    <div class="modal" id="adminModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 style="font-size: 14px;">لوحة التحكم</h3>
+                <button class="close-x" onclick="closeAdmin()">&times;</button>
+            </div>
+            
+            <div class="f-group">
+                <label>تغيير فيديو الواجهة</label>
+                <input type="file" class="f-control" accept="video/*" id="vidFile">
+                <button class="main-btn btn-pink" style="width:100%; margin-top:5px;" onclick="saveVideo()">تحديث الفيديو 🚀</button>
+            </div>
+
+            <hr style="margin: 12px 0; border:0; border-top:1px solid #eee;">
+
+            <h4 style="font-size: 12px; margin-bottom: 8px;">إضافة منتج جديد</h4>
+            <div class="f-group">
+                <label>اسم المنتج</label>
+                <input type="text" class="f-control" id="inName">
+            </div>
+            <div class="f-group">
+                <label>السعر (ج.م)</label>
+                <input type="number" class="f-control" id="inPrice">
+            </div>
+            <div class="f-group">
+                <label>صورة المنتج</label>
+                <input type="file" class="f-control" accept="image/*" id="inImg">
+            </div>
+            <button class="main-btn btn-pink" style="width:100%; padding: 10px;" onclick="addNewProduct()">إضافة المنتج ✅</button>
+        </div>
     </div>
-    <div class="grid" id="grid"></div>
-  </div>
 
-  <div id="shop" class="page">
-    <h2 style="padding:12px 0; font-size:20px;">كل المنتجات 🛍️</h2>
-    <div class="grid" id="grid2"></div>
-  </div>
+    <script>
+        let list = JSON.parse(localStorage.getItem('momo_items')) || [
+            { id: 1, name: 'فستان راقي', price: '600', img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400' },
+            { id: 2, name: 'طقم كاجوال', price: '450', img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400' }
+        ];
 
-  <div id="fav" class="page">
-    <h2 style="padding:12px 0; font-size:20px;">المفضلة 🤍</h2>
-    <div class="grid" id="gridF"></div>
-    <p id="noF" style="text-align:center;color:#999;padding:20px">لسه مفيش حاجة في المفضلة</p>
-  </div>
+        function render(items = list) {
+            let grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            items.forEach(p => {
+                grid.innerHTML += `
+                    <div class="card">
+                        <img src="${p.img}" alt="${p.name}">
+                        <div class="card-body">
+                            <div class="card-title">${p.name}</div>
+                            <div class="card-price">${p.price} ج.م</div>
+                            <button class="wa-btn" onclick="orderWA('${p.name}', '${p.price}')">طلب عبر واتساب 💬</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
 
-  <div id="cart" class="page">
-    <h2 style="padding:12px 0; font-size:20px;">السلة 🛒</h2>
-    <div id="list"></div>
-    <h3 id="tot" style="margin:10px 0; font-size:16px;"></h3>
-    <input id="nm" class="field" placeholder="اسمك الكريم">
-    <input id="ph" class="field" placeholder="رقم الموبايل">
-    <input id="ad" class="field" placeholder="العنوان بالتفصيل">
-    <button class="buy" onclick="order()">اطلب واتساب 🟢</button>
-  </div>
+        function filterItems() {
+            let query = document.getElementById('searchBox').value.toLowerCase();
+            let filtered = list.filter(p => p.name.toLowerCase().includes(query));
+            render(filtered);
+        }
 
-  <div id="me" class="page">
-    <h2 style="padding:12px 0; font-size:20px;">حسابي 👤</h2>
-    <div style="background:#fff;padding:20px;border-radius:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)">
-      <h3>MoMo للملابس الجاهزة</h3>
-      <p style="color:#777;font-size:13px;margin:8px 0">متجرك المفضل للأناقة والجمال</p>
-      <a href="https://wa.me/201080174906" style="display:block;background:#25D366;color:#fff;padding:12px;border-radius:10px;text-decoration:none;margin-top:12px;font-weight:bold">واتساب 01080174906</a>
-      <button onclick="openPin()" style="margin-top:12px;padding:10px 18px;border-radius:14px;border:1px solid #ddd;background:#fdf2f0;cursor:pointer;font-weight:bold;color:#333">🔐 دخول صاحب المحل (1234)</button>
-    </div>
-  </div>
+        function adminLogin() {
+            let pin = prompt("أدخل كلمة المرور (افتراضي: 1234):");
+            if (pin === "1234") {
+                document.getElementById('adminModal').style.display = 'flex';
+            } else if (pin !== null) {
+                alert("كلمة المرور خطأ!");
+            }
+        }
 
-  <div class="nav">
-    <div class="on" id="bHome" onclick="go('home')">🏠<br>الرئيسية</div>
-    <div id="bShop" onclick="go('shop')">🛍️<br>المتجر</div>
-    <div id="bFav" onclick="go('fav')">🤍<br>المفضلة</div>
-    <div id="bCart" onclick="go('cart')">🛒<br>السلة</div>
-    <div id="bMe" onclick="go('me')">👤<br>حسابي</div>
-  </div>
+        function closeAdmin() {
+            document.getElementById('adminModal').style.display = 'none';
+        }
 
-  <div class="overlay" id="dm" onclick="if(event.target===this)closeDm()">
-    <div class="modal">
-      <div class="mhead">
-        <h3 id="dmT" style="font-size:16px;"></h3>
-        <button onclick="closeDm()" style="border:0;background:#f06a8a;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
-      </div>
-      <div id="dmB" style="padding:14px"></div>
-    </div>
-  </div>
+        function addNewProduct() {
+            let name = document.getElementById('inName').value;
+            let price = document.getElementById('inPrice').value;
+            let file = document.getElementById('inImg').files[0];
 
-  <div class="overlay" id="pinM" onclick="if(event.target===this)closePin()">
-    <div class="modal" style="max-width:340px">
-      <div class="mhead">
-        <h3 style="font-size:16px;">🔐 صاحب المحل</h3>
-        <button onclick="closePin()" style="border:0;background:#f06a8a;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
-      </div>
-      <div style="padding:14px">
-        <input id="pin" type="password" class="field" placeholder="كلمة السر (1234)">
-        <button class="add" onclick="checkPin()" style="padding:10px">دخول</button>
-      </div>
-    </div>
-  </div>
+            if(!name || !price) {
+                alert("اكتب اسم المنتج والسعر!");
+                return;
+            }
 
-  <div class="overlay" id="adM" onclick="if(event.target===this)closeAd()">
-    <div class="modal">
-      <div class="mhead">
-        <h3 style="font-size:16px;">⚙️ إدارة MOMO</h3>
-        <button onclick="closeAd()" style="border:0;background:#f06a8a;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
-      </div>
-      <div id="adB" style="padding:14px"></div>
-    </div>
-  </div>
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                list.push({
+                    id: Date.now(),
+                    name: name,
+                    price: price,
+                    img: file ? e.target.result : 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400'
+                });
+                localStorage.setItem('momo_items', JSON.stringify(list));
+                render();
+                closeAdmin();
+                alert("تم إضافة المنتج بنجاح! 🔥");
+            }
+            if(file) reader.readAsDataURL(file);
+            else reader.onload();
+        }
 
-  <div class="toast" id="toast"></div>
+        function saveVideo() {
+            let vFile = document.getElementById('vidFile').files[0];
+            if(vFile) {
+                document.getElementById('displayVideo').src = URL.createObjectURL(vFile);
+                alert("تم تغيير الفيديو بنجاح! 🎥");
+                closeAdmin();
+            } else {
+                alert("اختر فيديو أولاً.");
+            }
+        }
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        function orderWA(n, p) {
+            let text = encodeURIComponent(`مرحباً، أريد طلب: ${n} بسعر ${p} ج.م`);
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDR2M_2YYaklg-KalmgfEeh2luwfrvpfeI",
-      authDomain: "momo-store-ffe81.firebaseapp.com",
-      databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com",
-      projectId: "momo-store-ffe81",
-      storageBucket: "momo-store-ffe81.firebasestorage.app",
-      messagingSenderId: "157623429000",
-      appId: "1:157623429000:web:29c2b73889e2d08330bc3d",
-      measurementId: "G-14C8DQ3EEN"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    var WA = "201080174906";
-    var cats = ["الكل", "فساتين", "جواكت", "جينز", "بلوزات", "عبايات وسوت"];
-    var cur = "الكل";
-    var sizes = ["S", "M", "L", "XL", "2XL", "3XL"];
-    var FB = "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600";
-
-    var DEF = [
-      { id: 1, name: "فستان سهرة وردي", price: 750, old: 950, cat: "فساتين", img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600", stock: 8, colors: ["وردي", "ابيض", "اسود"], desc: "فستان خامة عالية الجودة ومريحة." },
-      { id: 2, name: "جاكيت كاجوال شتوي", price: 890, old: 1100, cat: "جواكت", img: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600", stock: 5, colors: ["اسود", "بيج", "بني"], desc: "جاكيت عملي دافئ وشيك." },
-      { id: 3, name: "طقم سوت أنيق", price: 1050, old: 1300, cat: "عبايات وسوت", img: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600", stock: 6, colors: ["زيتي", "اسود", "بيج"], desc: "سوت خروج متناسقة وراقية." }
-    ];
-
-    var P = JSON.parse(JSON.stringify(DEF)), PKeys = [], cart = [];
-    try { cart = JSON.parse(localStorage.getItem("c") || "[]"); } catch(e) {}
-    var favs = [];
-    try { favs = JSON.parse(localStorage.getItem("f") || "[]"); } catch(e) {}
-    var sel = {}, taps = 0;
-
-    function col(n) {
-      var c = (n || "").trim().toLowerCase();
-      var m = {
-        "اسود": "#222", "أسود": "#222", "black": "#222",
-        "ابيض": "#fff", "أبيض": "#fff", "white": "#fff",
-        "بيج": "#e8d5b5", "beige": "#e8d5b5", "كشمير": "#e6c7c2",
-        "وردي": "#f8a5c2", "pink": "#f8a5c2", "احمر": "#e74c3c", "أحمر": "#e74c3c", "red": "#e74c3c",
-        "زيتي": "#5a6b3f", "olive": "#5a6b3f", "اخضر": "#2ecc71", "أخضر": "#2ecc71", "green": "#2ecc71",
-        "موف": "#8e6bb8", "purple": "#8e6bb8", "بني": "#8b5a2b", "brown": "#8b5a2b",
-        "نبيتي": "#7a1f2b", "نبيتى": "#7a1f2b", "رمادي": "#95a5a6", "gray": "#95a5a6",
-        "كحلي": "#1b2631", "ازرق": "#3498db", "أزرق": "#3498db", "blue": "#3498db"
-      };
-      return m[c] || (c.startsWith("#") ? c : "#95a5a6");
-    }
-
-    function toast(t) {
-      var e = document.getElementById("toast");
-      e.innerText = t;
-      e.classList.add("show");
-      setTimeout(function(){ e.classList.remove("show"); }, 2000);
-    }
-
-    window.go = function(p) {
-      document.getElementById("home").style.display = p == "home" ? "block" : "none";
-      ["shop", "fav", "cart", "me"].forEach(function(x){ document.getElementById(x).classList.toggle("show", x == p); });
-      ["bHome", "bShop", "bFav", "bCart", "bMe"].forEach(function(x){ document.getElementById(x).classList.remove("on"); });
-      var bm = {home:"bHome", shop:"bShop", fav:"bFav", cart:"bCart", me:"bMe"};
-      if(bm[p]) document.getElementById(bm[p]).classList.add("on");
-      if(p == "shop") showShop();
-      if(p == "fav") showFav();
-      if(p == "cart") showCart();
-      window.scrollTo(0, 0);
-    }
-
-    window.tap = function() {
-      taps++;
-      if(taps >= 5) { taps = 0; openPin(); }
-      setTimeout(function(){ taps = 0; }, 2000);
-    }
-
-    window.setC = function(c, el) {
-      cur = c;
-      document.querySelectorAll(".cats button").forEach(function(b){ b.classList.remove("on"); });
-      el.classList.add("on");
-      showProducts();
-    }
-
-    window.pick = function(el, t, i, v) {
-      sel[i + "_" + t] = v;
-      el.parentElement.querySelectorAll(t == "c" ? ".color" : ".size").forEach(function(x){ x.classList.remove("sel"); });
-      el.classList.add("sel");
-    }
-
-    function card(p, i) {
-      var colors = (p.colors && p.colors.length) ? p.colors : ["اسود", "بيج"];
-      var cs = colors.map(function(c){
-        return '<div class="color" title="'+c+'" style="background:'+col(c)+'" onclick="event.stopPropagation();pick(this,\'c\','+i+',\''+c+'\')"></div>';
-      }).join("");
-      var ss = sizes.map(function(s){
-        return '<div class="size" onclick="event.stopPropagation();pick(this,\'s\','+i+',\''+s+'\')">'+s+'</div>';
-      }).join("");
-      var f = favs.indexOf(p.id) > -1 ? "❤️" : "🤍";
-      var st = (p.stock !== undefined && p.stock <= 0) ? "خلص 😢" : "متوفر ✅";
-      return '<div class="card"><img src="'+p.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'" onclick="openDm('+i+')"><button class="fav" onclick="tf(\''+p.id+'\')">'+f+'</button><h4 onclick="openDm('+i+')" style="font-size:14px;margin:4px 0">'+p.name+'</h4><div style="font-size:11px;color:#777">'+p.cat+' - '+st+'</div><div class="price">'+p.price+' جنيه <s style="font-size:11px;color:#999">'+(p.old||"")+'</s></div><div class="row">'+cs+'</div><div class="row">'+ss+'</div><button class="add" onclick="add('+i+')">🛒 اضف للسلة</button><button class="wa" onclick="waOne('+i+')">💬 واتساب</button></div>';
-    }
-
-    window.showProducts = function() {
-      document.getElementById("cats").innerHTML = cats.map(function(c){
-        return '<button class="'+(c==cur?"on":"")+'" onclick="setC(\''+c+'\',this)">'+c+'</button>';
-      }).join("");
-      var q = document.getElementById("s").value.toLowerCase();
-      var f = P.filter(function(p){ return (cur == "الكل" || p.cat == cur) && p.name.toLowerCase().indexOf(q) > -1; });
-      document.getElementById("grid").innerHTML = f.map(function(p){ return card(p, P.indexOf(p)); }).join("") || "<p style='text-align:center;padding:20px;grid-column:span 2'>مفيش نتائج مطابقة</p>";
-      document.getElementById("cnt").innerText = P.length + " موديل";
-    }
-
-    window.showShop = function() {
-      document.getElementById("grid2").innerHTML = P.map(function(p, i){ return card(p, i); }).join("");
-    }
-
-    window.showFav = function() {
-      var f = favs.map(function(id){
-        var idx = P.findIndex(function(p){ return p.id == id; });
-        return idx > -1 ? card(P[idx], idx) : "";
-      }).join("");
-      document.getElementById("gridF").innerHTML = f;
-      document.getElementById("noF").style.display = favs.length ? "none" : "block";
-    }
-
-    window.tf = function(id) {
-      var x = favs.indexOf(id);
-      if(x > -1) favs.splice(x, 1);
-      else favs.push(id);
-      localStorage.setItem("f", JSON.stringify(favs));
-      showProducts();
-      showFav();
-    }
-
-    window.add = function(i) {
-      var p = P[i];
-      var colors = (p.colors && p.colors.length) ? p.colors : ["اسود", "بيج"];
-      var c = sel[i + "_c"] || colors[0];
-      var s = sel[i + "_s"] || "M";
-      cart.push({name: p.name, price: p.price, c: c, s: s, img: p.img});
-      localStorage.setItem("c", JSON.stringify(cart));
-      document.getElementById("count").innerText = cart.length;
-      toast("اتضاف للسلة ✅");
-    }
-
-    window.waOne = function(i) {
-      var p = P[i];
-      var colors = (p.colors && p.colors.length) ? p.colors : ["اسود", "بيج"];
-      var c = sel[i + "_c"] || colors[0];
-      var s = sel[i + "_s"] || "M";
-      window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent("عايزة أسأل على " + p.name + " - لون: " + c + " - مقاس: " + s + " - " + p.price + " جنيه"));
-    }
-
-    window.showCart = function() {
-      if(!cart.length) {
-        document.getElementById("list").innerHTML = "<p style='text-align:center;padding:15px;color:#777'>السلة فاضية</p>";
-        document.getElementById("tot").innerText = "";
-        return;
-      }
-      document.getElementById("list").innerHTML = cart.map(function(x, i){
-        return '<div class="item"><img src="'+x.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'"><div style="flex:1"><b>'+x.name+'</b><br><span style="font-size:12px;color:#666">لون: '+x.c+' | مقاس: '+x.s+'</span><br><b>'+x.price+' جنيه</b></div><button onclick="del('+i+')" style="background:#ff3b30;color:#fff;border:0;padding:5px 9px;border-radius:7px;cursor:pointer">✕</button></div>';
-      }).join("");
-      var t = 0;
-      cart.forEach(function(x){ t += x.price; });
-      document.getElementById("tot").innerText = "الإجمالي: " + t + " جنيه";
-    }
-
-    window.del = function(i) {
-      cart.splice(i, 1);
-      localStorage.setItem("c", JSON.stringify(cart));
-      document.getElementById("count").innerText = cart.length;
-      showCart();
-    }
-
-    window.order = function() {
-      if(!cart.length) return alert("السلة فاضية!");
-      var n = document.getElementById("nm").value || "عميل";
-      var ph = document.getElementById("ph").value || "";
-      var a = document.getElementById("ad").value || "";
-      var t = 0;
-      cart.forEach(function(x){ t += x.price; });
-      var lines = cart.map(function(x, i){ return (i+1) + "- " + x.name + " | لون: " + x.c + " | مقاس: " + x.s + " | " + x.price + "ج"; }).join("\n");
-      window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent("أهلاً، أنا العميل: " + n + "\nرقمي: " + ph + "\nالعنوان: " + a + "\n\nالطلبات:\n" + lines + "\n\nالإجمالي: " + t + " جنيه"));
-    }
-
-    window.openDm = function(i) {
-      var p = P[i];
-      var colors = (p.colors && p.colors.length) ? p.colors : ["اسود", "بيج"];
-      document.getElementById("dmT").innerText = p.name;
-      document.getElementById("dmB").innerHTML = '<img src="'+p.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'" style="width:100%;height:260px;object-fit:cover;border-radius:12px"><h3 style="margin:10px 0; font-size:16px;">'+p.name+'</h3><div class="price">'+p.price+' جنيه</div><p style="font-size:13px;color:#555;margin:8px 0">'+(p.desc||"")+'</p><div style="font-size:12px;margin-top:8px"><b>الألوان المتوفرة:</b> '+colors.join(" - ")+'</div><button class="add" style="margin-top:12px;padding:11px" onclick="add('+i+');closeDm()">🛒 اضف للسلة</button>';
-      document.getElementById("dm").classList.add("open");
-    }
-    window.closeDm = function() { document.getElementById("dm").classList.remove("open"); }
-    window.openPin = function() { document.ge
+        render();
+    </script>
+</body>
+</html>
