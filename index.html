@@ -41,7 +41,6 @@ button{cursor:pointer;border:0}
  width:100%;padding:15px 18px;border:1px solid #eaded3;
  border-radius:30px;background:white;outline:none;margin-bottom:15px;
 }
-/* تنسيق الأزرار عشان تظهر جنب بعض بمسافة مظبوطة على الموبايل */
 .actions{display:flex;gap:12px;margin-bottom:22px;width:100%;}
 .btn{padding:12px;border-radius:25px;font-weight:bold;flex:1;text-align:center;font-size:13px;display:inline-block;}
 .btn-main{background:var(--brown);color:white}
@@ -78,7 +77,6 @@ button{cursor:pointer;border:0}
 }
 .empty{grid-column:1/-1;text-align:center;padding:30px;color:#888}
 
-/* دوائر الألوان */
 .color-picker { display: flex; gap: 8px; margin: 10px 0; }
 .color-circle {
  width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
@@ -144,7 +142,6 @@ button{cursor:pointer;border:0}
 <main class="container">
  <input class="search" id="searchBox" placeholder="ابحث عن المنتج اللي بتحبه..." oninput="filterProducts()">
 
- <!-- تم ضبط الأزرار هنا لتكون بجانب بعضها بشكل متناسق ومضبوط -->
  <div class="actions">
   <button class="btn btn-main" onclick="openCart()">🛒 السلة (<span id="cartCount">0</span>)</button>
   <button class="btn btn-dark" onclick="adminLogin()">⚙️ الإدارة</button>
@@ -254,13 +251,18 @@ function saveLocal(){
  updateCartCount();
 }
 function updateCartCount(){
- document.getElementById("cartCount").textContent=cart.reduce((s,p)=>s+Number(p.qty),0);
+ const countElem = document.getElementById("cartCount");
+ if(countElem) countElem.textContent=cart.reduce((s,p)=>s+Number(p.qty),0);
 }
 function openModal(id){
- document.getElementById(id).style.display="flex";
+ const modal = document.getElementById(id);
+ if(modal) modal.style.display="flex";
  if(id === 'adminModal') renderAdminProducts();
 }
-function closeModal(id){document.getElementById(id).style.display="none"}
+function closeModal(id){
+ const modal = document.getElementById(id);
+ if(modal) modal.style.display="none";
+}
 function escapeHtml(v){
  return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 }
@@ -269,21 +271,29 @@ db.ref("store/products").on("value",snapshot=>{
  const data=snapshot.val();
  products = data ? Object.values(data) : defaultProducts;
  filterProducts();
- if(document.getElementById("adminModal").style.display === "flex") {
+ const adminModal = document.getElementById("adminModal");
+ if(adminModal && adminModal.style.display === "flex") {
   renderAdminProducts();
  }
+}, (error) => {
+ console.error("Firebase Read Error:", error);
+ products = defaultProducts;
+ filterProducts();
 });
 
 db.ref("store/heroVideo").on("value",snapshot=>{
  const url=snapshot.val();
  const video=document.getElementById("displayVideo");
- video.src=url || "video_1.mp4";
- video.load();
- video.play().catch(()=>{});
+ if(video && url){
+  video.src=url;
+  video.load();
+  video.play().catch(()=>{});
+ }
 });
 
 function render(items,elementId){
  const grid=document.getElementById(elementId);
+ if(!grid) return;
  grid.innerHTML="";
  if(!items.length){
   grid.innerHTML='<div class="empty">لا توجد منتجات هنا حالياً</div>';
@@ -311,7 +321,7 @@ function render(items,elementId){
 
   const details=document.createElement("div");
   details.className="details";
-  let stockText = isSoldOut ? "🔴 غير متوفر (خلصت الكمية)" : `🟢 متبقي: ${p.stock} قطعه`;
+  let stockText = isSoldOut ? "🔴 غير متوفر (خلصت الكمية)" : `🟢 متبقي: ${p.stock || 0} قطعه`;
   details.innerHTML=`المقاسات: ${p.sizes||"S, M, L"}<br>${stockText}`;
 
   const buttons=document.createElement("div");
@@ -342,6 +352,7 @@ function render(items,elementId){
 
 function renderAdminProducts(){
  const listContainer = document.getElementById("adminProductsList");
+ if(!listContainer) return;
  listContainer.innerHTML = "";
  if(!products.length){
   listContainer.innerHTML = '<div style="font-size:11px;color:#777;">لا توجد منتجات حالياً</div>';
@@ -371,7 +382,8 @@ function deleteProduct(id, name){
 }
 
 function filterProducts(){
- const q=document.getElementById("searchBox").value.trim().toLowerCase();
+ const searchBox = document.getElementById("searchBox");
+ const q = searchBox ? searchBox.value.trim().toLowerCase() : "";
  render(products.filter(p=>String(p.name).toLowerCase().includes(q)),"productsGrid");
  render(products.filter(p=>favorites.includes(String(p.id))),"favoritesGrid");
 }
@@ -383,61 +395,86 @@ function toggleFavorite(id){
  filterProducts();
 }
 function showFavorites(){
- document.getElementById("favoritesGrid").scrollIntoView({behavior:"smooth"});
+ const favGrid = document.getElementById("favoritesGrid");
+ if(favGrid) favGrid.scrollIntoView({behavior:"smooth"});
 }
 
 function openProduct(id){
  selectedProduct=products.find(p=>String(p.id)===String(id));
  if(!selectedProduct)return;
- document.getElementById("productInfo").textContent=selectedProduct.name+" - "+selectedProduct.price+" جنيه";
+ 
+ const pInfo = document.getElementById("productInfo");
+ if(pInfo) pInfo.textContent=selectedProduct.name+" - "+selectedProduct.price+" جنيه";
 
  const colorContainer = document.getElementById("colorPickerContainer");
- colorContainer.innerHTML="";
- const colors = (selectedProduct.colors || "#000, #dfb9b2, #eadccd").split(",").map(x=>x.trim());
- chosenColor = colors[0];
+ if(colorContainer){
+  colorContainer.innerHTML="";
+  const colors = (selectedProduct.colors || "#000, #dfb9b2, #eadccd").split(",").map(x=>x.trim());
+  chosenColor = colors[0];
 
- colors.forEach((col, index)=>{
-  const circle = document.createElement("div");
-  circle.className = "color-circle" + (index === 0 ? " selected" : "");
-  circle.style.backgroundColor = col;
-  circle.onclick = function(){
-   document.querySelectorAll(".color-circle").forEach(c=>c.classList.remove("selected"));
-   circle.classList.add("selected");
-   chosenColor = col;
-  };
-  colorContainer.appendChild(circle);
- });
+  colors.forEach((col, index)=>{
+   const circle = document.createElement("div");
+   circle.className = "color-circle" + (index === 0 ? " selected" : "");
+   circle.style.backgroundColor = col;
+   circle.onclick = function(){
+    document.querySelectorAll(".color-circle").forEach(c=>c.classList.remove("selected"));
+    circle.classList.add("selected");
+    chosenColor = col;
+   };
+   colorContainer.appendChild(circle);
+  });
+ }
 
- const sizes=(selectedProduct.sizes||"S, M, L, XL").split(",").map(x=>x.trim()).filter(Boolean);
- document.getElementById("selectedSize").innerHTML='<option value="">اختر المقاس</option>'+sizes.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
- document.getElementById("quantity").value=1;
+ const sizeSelect = document.getElementById("selectedSize");
+ if(sizeSelect){
+  const sizes=(selectedProduct.sizes||"S, M, L, XL").split(",").map(x=>x.trim()).filter(Boolean);
+  sizeSelect.innerHTML='<option value="">اختر المقاس</option>'+sizes.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+ }
+ 
+ const qtyInput = document.getElementById("quantity");
+ if(qtyInput) qtyInput.value=1;
+ 
  openModal("productModal");
 }
 
 function addToCart(){
  if(!selectedProduct)return;
- const size=document.getElementById("selectedSize").value;
- const qty=Number(document.getElementById("quantity").value);
+ const sizeElem = document.getElementById("selectedSize");
+ const qtyElem = document.getElementById("quantity");
+ 
+ const size = sizeElem ? sizeElem.value : "";
+ const qty = qtyElem ? Number(qtyElem.value) : 1;
+
  if(!size||!Number.isInteger(qty)||qty<1){
   alert("اختر المقاس والكمية بشكل صحيح");
   return;
  }
- if(qty > selectedProduct.stock){
+ if(selectedProduct.stock !== undefined && qty > selectedProduct.stock){
   alert("الكمية المطلوبة أكبر من المتبقي في المخزون!");
   return;
  }
- cart.push({id:selectedProduct.id,name:selectedProduct.name,price:Number(selectedProduct.price),color:chosenColor,size,qty});
+ cart.push({id:selectedProduct.id, name:selectedProduct.name, price:Number(selectedProduct.price), color:chosenColor, size, qty});
  saveLocal();
  closeModal("productModal");
  alert("تمت إضافة المنتج للسلة ❤️");
 }
 
-function openCart(){renderCart();openModal("cartModal")}
+function openCart(){
+ renderCart();
+ openModal("cartModal");
+}
+
 function renderCart(){
  const box=document.getElementById("cartItems");
+ if(!box) return;
  box.innerHTML="";
  let total=0;
- if(!cart.length)box.innerHTML='<div class="empty">السلة فارغة حالياً</div>';
+ if(!cart.length){
+  box.innerHTML='<div class="empty">السلة فارغة حالياً</div>';
+  const totalElem = document.getElementById("cartTotal");
+  if(totalElem) totalElem.textContent="الإجمالي: 0 جنيه";
+  return;
+ }
  cart.forEach((item,index)=>{
   total+=item.price*item.qty;
   const row=document.createElement("div");
@@ -451,14 +488,20 @@ function renderCart(){
   row.append(info,remove);
   box.appendChild(row);
  });
- document.getElementById("cartTotal").textContent="الإجمالي: "+total.toLocaleString("ar-EG")+" جنيه";
+ const totalElem = document.getElementById("cartTotal");
+ if(totalElem) totalElem.textContent="الإجمالي: "+total.toLocaleString("ar-EG")+" جنيه";
 }
 
 function checkout(){
  if(!cart.length){alert("السلة فارغة");return}
- const name=document.getElementById("customerName").value.trim();
- const phone=document.getElementById("customerPhone").value.trim();
- const address=document.getElementById("customerAddress").value.trim();
+ const nameElem = document.getElementById("customerName");
+ const phoneElem = document.getElementById("customerPhone");
+ const addressElem = document.getElementById("customerAddress");
+
+ const name = nameElem ? nameElem.value.trim() : "";
+ const phone = phoneElem ? phoneElem.value.trim() : "";
+ const address = addressElem ? addressElem.value.trim() : "";
+
  if(!name||!phone||!address){alert("اكتب الاسم ورقم الهاتف والعنوان");return}
 
  const total=cart.reduce((s,p)=>s+p.price*p.qty,0);
@@ -466,7 +509,7 @@ function checkout(){
  
  cart.forEach(cartItem => {
   const prod = products.find(p => p.id === cartItem.id);
-  if(prod) {
+  if(prod && prod.stock !== undefined) {
    let newStock = Number(prod.stock || 0) - cartItem.qty;
    if(newStock < 0) newStock = 0;
    db.ref("store/products/"+prod.id+"/stock").set(newStock);
@@ -490,34 +533,12 @@ function checkout(){
 
 function adminLogin(){
  const pin=prompt("أدخل كلمة مرور الإدارة:");
- if(pin==="1234")openModal("adminModal");
- else if(pin!==null)alert("كلمة المرور غير صحيحة");
-}
-
-function addProduct(){
- const name=document.getElementById("inName").value.trim();
- const price=Number(document.getElementById("inPrice").value);
- const stock=Number(document.getElementById("inStock").value);
- const colors=document.getElementById("inColors").value.trim();
- const sizes=document.getElementById("inSizes").value.trim();
- const fileInput=document.getElementById("inImgFile").files[0];
-
- if(!name||!price||price<=0){alert("اكتب اسم المنتج والسعر");return}
-
- if(fileInput){
-  const reader=new FileReader();
-  reader.onload=function(e){
-   saveProductToFirebase(name,price,stock,colors,sizes,e.target.result);
-  };
-  reader.readAsDataURL(fileInput);
- } else {
-  alert("اختر صورة المنتج من جهازك");
+ if(pin==="1234") {
+  openModal("adminModal");
+ } else if(pin!==null) {
+  alert("كلمة المرور غير صحيحة");
  }
 }
 
-function saveProductToFirebase(name,price,stock,colors,sizes,img){
- const id=Date.now();
- db.ref("store/products/"+id).set({id,name,price,stock,colors,sizes,img})
- .then(()=>{
-  alert("تم إضافة المنتج بنجاح ❤️");
-  ["inName","inPrice","inStock","inColors","inSizes","inImgFile"].forEach(x=>document.getElementById(x).v
+function addProduct(){
+ const nameElem = document.getElementById(
