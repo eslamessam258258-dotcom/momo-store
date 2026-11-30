@@ -215,7 +215,7 @@ button{cursor:pointer;border:0}
   <button class="full-btn" onclick="addProduct()">حفظ المنتج</button>
 
   <hr style="margin:20px 0;border:0;border-top:1px solid #eee">
-  <h4>🗑️ حذف أو تعديل المنتجات الحالية</h4>
+  <h4>🗑️ حذف أو تعديل المنتجات</h4>
   <div id="adminProductsList" style="max-height: 200px; overflow-y: auto; margin-top: 10px;"></div>
 
   <hr style="margin:20px 0;border:0;border-top:1px solid #eee">
@@ -233,6 +233,12 @@ const firebaseConfig = {
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const STORE_PHONE = "201080174906";
+
+// المنتجات التجريبية الافتراضية تظهر دائماً في حال كانت القاعدة فارغة أو كدليل للمتجر
+const defaultProducts = [
+  {id: 101, name: "فستان سهرة راقي", price: 899, stock: 4, sizes: "S, M, L, XL", colors: "#dfb9b2, #755b50, #171717", img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"},
+  {id: 102, name: "بلوزة كتان أنيقة", price: 450, stock: 6, sizes: "S, M, L", colors: "#eadccd, #ffffff, #171717", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500"}
+];
 
 let products=[];
 let cart=JSON.parse(localStorage.getItem("momoCart")||"[]");
@@ -259,9 +265,8 @@ function escapeHtml(v){
 
 db.ref("store/products").on("value",snapshot=>{
  const data=snapshot.val();
- products=data?Object.values(data):[
-  {id:1,name:"فستان راقي وردي",price:899,stock:3,sizes:"S, M, L",colors:"#dfb9b2, #eadccd, #171717",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"}
- ];
+ // إذا لم تكن هناك منتجات مسجلة في فايربيس، يتم عرض المنتجات التجريبية الافتراضية
+ products = data ? Object.values(data) : defaultProducts;
  filterProducts();
  if(document.getElementById("adminModal").style.display === "flex") {
   renderAdminProducts();
@@ -334,7 +339,6 @@ function render(items,elementId){
  });
 }
 
-// عرض قائمة المنتجات داخل الإدارة لحذف أي منتج فوراً
 function renderAdminProducts(){
  const listContainer = document.getElementById("adminProductsList");
  listContainer.innerHTML = "";
@@ -358,7 +362,7 @@ function renderAdminProducts(){
 }
 
 function deleteProduct(id, name){
- if(confirm(`هل أنت متأكد من حذف منتج: "${name}" نهائياً حتى لو كان متبقي منه كمية؟`)){
+ if(confirm(`هل أنت متأكد من حذف منتج: "${name}" نهائياً؟`)){
   db.ref("store/products/" + id).remove().then(()=>{
    alert("تم حذف المنتج بنجاح 🗑️");
   }).catch(()=>alert("حدث خطأ أثناء الحذف"));
@@ -516,14 +520,4 @@ function saveProductToFirebase(name,price,stock,colors,sizes,img){
  .then(()=>{
   alert("تم إضافة المنتج بنجاح ❤️");
   ["inName","inPrice","inStock","inColors","inSizes","inImgFile"].forEach(x=>document.getElementById(x).value="");
-  renderAdminProducts();
- }).catch(()=>alert("خطأ في الحفظ"));
-}
-
-function saveVideoFile(){
- const fileInput=document.getElementById("videoFile").files[0];
- if(!fileInput){alert("اختر الفيديو");return}
- const reader=new FileReader();
- reader.onload=function(e){
-  db.ref("store/heroVideo").set(e.target.result).then(()=>{
-   alert("تم حفظ الفيديو بنجاح 🎥");
+  renderAdminProduc
