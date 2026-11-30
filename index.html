@@ -102,10 +102,10 @@
         <p>Feminine • Elegant • New Collection</p>
     </div>
 
-    <!-- الفيديو الذي تم رفعه -->
+    <!-- فيديو الواجهة -->
     <div class="video-box">
         <video id="displayVideo" controls autoplay muted loop>
-            <source src="video_1.mp4" type="video/mp4">
+            <source src="" type="video/mp4">
             متصفحك لا يدعم عرض الفيديو
         </video>
     </div>
@@ -136,6 +136,14 @@
                 <button class="close-x" onclick="closeAdmin()">&times;</button>
             </div>
             
+            <div class="f-group">
+                <label>رفع فيديو الواجهة من جهازك مباشرة 🎥</label>
+                <input type="file" class="f-control" accept="video/*" id="vidFile">
+                <button class="main-btn btn-pink" style="width:100%; margin-top:6px;" onclick="saveVideoFile()">حفظ وتحديث الفيديو 🚀</button>
+            </div>
+
+            <hr style="margin: 15px 0; border:0; border-top:1px solid #eee;">
+
             <h4 style="font-size: 12px; margin-bottom: 8px;">إضافة منتج جديد مع الألوان والمقاسات</h4>
             <div class="f-group">
                 <label>اسم المنتج</label>
@@ -173,6 +181,15 @@
                 { id: 2, name: 'بلوزة كتان أنيقة', price: '450', sizes: 'S • M • L • XL • 2XL (أبيض / أسود)', img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400' }
             ];
             render(list);
+        });
+
+        db.ref('store/heroVideo').on('value', (snapshot) => {
+            const vUrl = snapshot.val();
+            if(vUrl) {
+                document.getElementById('displayVideo').src = vUrl;
+            } else {
+                document.getElementById('displayVideo').src = "https://www.w3schools.com/html/mov_bbb.mp4";
+            }
         });
 
         function render(items) {
@@ -252,6 +269,24 @@
                     alert("حدث خطأ أثناء الحفظ.");
                 }
             });
+        }
+
+        function saveVideoFile() {
+            let vFile = document.getElementById('vidFile').files[0];
+            if(vFile) {
+                let reader = new FileReader();
+                reader.onload = function(e) {
+                    db.ref('store/heroVideo').set(e.target.result, (error) => {
+                        if(!error) {
+                            alert("تم رفع وحفظ الفيديو بنجاح! 🎥");
+                            closeAdmin();
+                        }
+                    });
+                };
+                reader.readAsDataURL(vFile);
+            } else {
+                alert("اختر ملف فيديو أولاً من جهازك.");
+            }
         }
 
         function orderWA(n, p) {
