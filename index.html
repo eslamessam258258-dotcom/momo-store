@@ -41,10 +41,12 @@ button{cursor:pointer;border:0}
  width:100%;padding:15px 18px;border:1px solid #eaded3;
  border-radius:30px;background:white;outline:none;margin-bottom:15px;
 }
-.actions{display:flex;gap:10px;margin-bottom:22px}
-.btn{padding:12px;border-radius:25px;font-weight:bold;flex:1}
+/* تنسيق الأزرار عشان تظهر جنب بعض بمسافة مظبوطة على الموبايل */
+.actions{display:flex;gap:12px;margin-bottom:22px;width:100%;}
+.btn{padding:12px;border-radius:25px;font-weight:bold;flex:1;text-align:center;font-size:13px;display:inline-block;}
 .btn-main{background:var(--brown);color:white}
 .btn-dark{background:var(--dark);color:white}
+
 .section-title{
  font-size:18px;margin:23px 0 14px;
  border-right:4px solid var(--pink);padding-right:10px;
@@ -142,6 +144,7 @@ button{cursor:pointer;border:0}
 <main class="container">
  <input class="search" id="searchBox" placeholder="ابحث عن المنتج اللي بتحبه..." oninput="filterProducts()">
 
+ <!-- تم ضبط الأزرار هنا لتكون بجانب بعضها بشكل متناسق ومضبوط -->
  <div class="actions">
   <button class="btn btn-main" onclick="openCart()">🛒 السلة (<span id="cartCount">0</span>)</button>
   <button class="btn btn-dark" onclick="adminLogin()">⚙️ الإدارة</button>
@@ -234,7 +237,6 @@ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const STORE_PHONE = "201080174906";
 
-// المنتجات التجريبية الافتراضية تظهر دائماً في حال كانت القاعدة فارغة أو كدليل للمتجر
 const defaultProducts = [
   {id: 101, name: "فستان سهرة راقي", price: 899, stock: 4, sizes: "S, M, L, XL", colors: "#dfb9b2, #755b50, #171717", img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"},
   {id: 102, name: "بلوزة كتان أنيقة", price: 450, stock: 6, sizes: "S, M, L", colors: "#eadccd, #ffffff, #171717", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500"}
@@ -265,7 +267,6 @@ function escapeHtml(v){
 
 db.ref("store/products").on("value",snapshot=>{
  const data=snapshot.val();
- // إذا لم تكن هناك منتجات مسجلة في فايربيس، يتم عرض المنتجات التجريبية الافتراضية
  products = data ? Object.values(data) : defaultProducts;
  filterProducts();
  if(document.getElementById("adminModal").style.display === "flex") {
@@ -519,5 +520,4 @@ function saveProductToFirebase(name,price,stock,colors,sizes,img){
  db.ref("store/products/"+id).set({id,name,price,stock,colors,sizes,img})
  .then(()=>{
   alert("تم إضافة المنتج بنجاح ❤️");
-  ["inName","inPrice","inStock","inColors","inSizes","inImgFile"].forEach(x=>document.getElementById(x).value="");
-  renderAdminProduc
+  ["inName","inPrice","inStock","inColors","inSizes","inImgFile"].forEach(x=>document.getElementById(x).v
