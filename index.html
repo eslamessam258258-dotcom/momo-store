@@ -76,15 +76,106 @@ function addNew(){var n=$("nName")["value"]["trim"]();var pr=parseInt($("nPrice"
 function updateHeroVid(){var v=$("nVidFile");if(!v["files"]||!v["files"][0])return alert("اختاري فيديو الاول");var file=v["files"][0];if(file["size"]>15728640)return alert("حجم الفيديو كبير");var btn=$("btnVid");btn["innerText"]="جاري الرفع...";btn["disabled"]=true;var r=new FileReader();r["onload"]=function(e){$("heroVid")["src"]=e["target"]["result"];if(window["fbOK"]&&window["fbSet"]){try{window["fbSet"](window["fbRef"](window["fbDB"],"settings/heroVideo"),e["target"]["result"])["then"](function(){toast("تم تحديث الفيديو للكل")})}catch(err){toast("تم تحديث الفيديو عندك بس")}}else{toast("تم تحديث الفيديو عندك بس")};btn["innerText"]="تحديث الفيديو";btn["disabled"]=false;closeAd()};r["readAsDataURL"](file)}
 show();$("count")["innerText"]=cart["length"];
 </script>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-const firebaseConfig = {apiKey: "AIzaSyDR2M_2YYaklg-KalmgfEeh2luwfrvpfeI",authDomain: "momo-store-ffe81.firebaseapp.com",databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com",projectId: "momo-store-ffe81",storageBucket: "momo-store-ffe81.firebasestorage.app",messagingSenderId: "157623429000",appId: "1:157623429000:web:29c2b73889e2d08330bc3d",measurementId: "G-14C8DQ3EEN"};
+
+import {
+  getDatabase,
+  ref,
+  set,
+  push,
+  onValue,
+  remove
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDR2M_2YYaklg-KalmgfEeh2luwfrvpfeI",
+  authDomain: "momo-store-ffe81.firebaseapp.com",
+  databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com",
+  projectId: "momo-store-ffe81",
+  storageBucket: "momo-store-ffe81.firebasestorage.app",
+  messagingSenderId: "157623429000",
+  appId: "1:157623429000:web:29c2b73889e2d08330bc3d",
+  measurementId: "G-14C8DQ3EEN"
+};
+
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
-window["fbDB"]=db;window["fbSet"]=set;window["fbPush"]=push;window["fbRef"]=ref;window["fbRemove"]=remove;window["fbOK"]=true;
-onValue(ref(db,"products"),function(snap){
-var val=snap["val"]();
-if(val){
-P=Object["keys"](val)["map"](function(k){var o=val[k];o["_key"]=k;if(o["stock"]===undefined||o["stock"]===null)o["stock"]=36;return o});
-show
+
+// ربط وظائف Firebase بالكود الأساسي
+window.fbDB = db;
+window.fbSet = set;
+window.fbPush = push;
+window.fbRef = ref;
+window.fbRemove = remove;
+window.fbOK = false;
+
+// قراءة جميع المنتجات الموجودة
+onValue(
+  ref(db, "products"),
+  function(snapshot) {
+    const data = snapshot.val();
+
+    if (data && typeof data === "object") {
+      window.P = Object.keys(data).map(function(key) {
+        const product = {
+          ...data[key],
+          _key: key
+        };
+
+        if (product.stock === undefined || product.stock === null) {
+          product.stock = 36;
+        }
+
+        return product;
+      });
+    } else {
+      window.P = [];
+    }
+
+    // تأكيد نجاح الاتصال والقراءة
+    window.fbOK = true;
+
+    // تحديث جميع صفحات المتجر
+    window.show();
+    window.showShop();
+    window.showFav();
+
+    // تحديث لوحة الإدارة لو مفتوحة
+    if (document.getElementById("adM").classList.contains("open")) {
+      window.renderAd();
+    }
+
+    console.log("Firebase products loaded:", window.P.length);
+  },
+  function(error) {
+    window.fbOK = false;
+    console.error("Firebase read error:", error);
+    window.toast("مشكلة في قراءة المنتجات: " + error.message);
+  }
+);
+
+// قراءة فيديو الواجهة من Firebase
+onValue(
+  ref(db, "settings/heroVideo"),
+  function(snapshot) {
+    const video = snapshot.val();
+
+    if (video) {
+      const player = document.getElementById("heroVid");
+      player.src = video;
+      player.load();
+      player.play().catch(function() {});
+    }
+  },
+  function(error) {
+    console.error("Video read error:", error);
+  }
+);
+
+console.log("MOMO STORE Firebase initialized");
+</script>
+</body>
+</html>
+
