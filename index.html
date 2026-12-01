@@ -1,60 +1,170 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MOMO STORE</title><style>*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}body{background:#fdf2f0;padding-bottom:100px}.hero{position:relative;height:280px;background:#111;overflow:hidden;border-bottom-left-radius:32px;border-bottom-right-radius:32px;box-shadow:0 8px 20px rgba(240,106,138,.15)}.hero video{width:100%;height:100%;object-fit:cover}.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.15) 0%,rgba(0,0,0,.35) 65%,#fdf2f0 100%);pointer-events:none}.hero div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:2;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.4)}.hero h1{font-size:38px}.top{display:flex;justify-content:space-between;align-items:center;padding:12px}.top button,.add,.buy{background:#f06a8a;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-weight:bold;cursor:pointer}.search{margin:0 12px;background:#fff;padding:10px;border-radius:12px}.search input{border:0;width:100%;outline:0}.cats{display:flex;gap:6px;padding:12px;overflow:auto}.cats button{background:#fff;border:1px solid #e8c9c0;padding:7px 14px;border-radius:20px;white-space:nowrap;cursor:pointer}.cats button.on{background:#f06a8a;color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}.card{background:#fff;border-radius:16px;padding:8px;text-align:center;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.04)}.card img{width:100%;height:180px;object-fit:cover;border-radius:10px;cursor:pointer}.price{color:#d94f70;font-weight:bold}.fav{position:absolute;top:12px;left:12px;background:#fff;border:0;width:30px;height:30px;border-radius:50%;cursor:pointer}.row{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin:5px 0}.color{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;cursor:pointer}.color.sel{box-shadow:0 0 0 2px #f06a8a}.size{border:1px solid #ddd;padding:3px 6px;border-radius:7px;font-size:11px;background:#fff;cursor:pointer}.size.sel{background:#000;color:#fff}.add{background:#00b86b;width:100%;border-radius:10px;cursor:pointer}.wa{background:#25D366;color:#fff;border:0;width:100%;padding:8px;border-radius:10px;font-weight:bold;cursor:pointer}.page{display:none;padding:0 12px}.page.show{display:block}.item{background:#fff;padding:8px;border-radius:10px;display:flex;gap:8px;margin-bottom:8px;align-items:center}.item img{width:60px;height:60px;object-fit:cover;border-radius:8px}.buy{background:#25D366;width:100%;padding:13px;cursor:pointer}.nav{position:fixed;bottom:10px;left:10px;right:10px;background:#fff2e9;border:1px solid #e8c9c0;display:flex;justify-content:space-around;padding:10px 0;z-index:9999;border-radius:25px;box-shadow:0 4px 15px rgba(0,0,0,.15)}.nav div{text-align:center;font-size:12px;color:#666;cursor:pointer;flex:1;user-select:none}.nav .on{color:#d94f70;font-weight:bold}.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;display:none;align-items:center;justify-content:center;padding:10px}.overlay.open{display:flex}.modal{background:#fff;width:100%;max-width:700px;border-radius:16px;max-height:92vh;overflow:auto}.mhead{padding:12px;display:flex;justify-content:space-between;background:#fdf2f0}.field{width:100%;padding:10px;border-radius:10px;border:1px solid #ddd;margin-bottom:8px;background:#fff}.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:20000;opacity:0;pointer-events:none;transition:.3s}.toast.show{opacity:1}</style></head><body>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOMO STORE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
+body{background:#fdf2f0;padding-bottom:100px}
+.hero{position:relative;height:280px;background:#111;overflow:hidden;border-bottom-left-radius:32px;border-bottom-right-radius:32px;box-shadow:0 8px 20px rgba(240,106,138,.15)}
+.hero video{width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.15) 0%,rgba(0,0,0,.35) 65%,#fdf2f0 100%);pointer-events:none}
+.hero div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:2;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.hero h1{font-size:38px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px}
+.top button,.add,.buy{background:#f06a8a;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+.search{margin:0 12px;background:#fff;padding:10px;border-radius:12px}
+.search input{border:0;width:100%;outline:0}
+.cats{display:flex;gap:6px;padding:12px;overflow:auto}
+.cats button{background:#fff;border:1px solid #e8c9c0;padding:7px 14px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.cats button.on{background:#f06a8a;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
+.card{background:#fff;border-radius:16px;padding:8px;text-align:center;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.card img{width:100%;height:180px;object-fit:cover;border-radius:10px;cursor:pointer}
+.price{color:#d94f70;font-weight:bold}
+.fav{position:absolute;top:12px;left:12px;background:#fff;border:0;width:30px;height:30px;border-radius:50%;cursor:pointer}
+.row{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin:5px 0}
+.color{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;cursor:pointer}
+.color.sel{box-shadow:0 0 0 2px #f06a8a}
+.size{border:1px solid #ddd;padding:3px 6px;border-radius:7px;font-size:11px;background:#fff;cursor:pointer}
+.size.sel{background:#000;color:#fff}
+.add{background:#00b86b;width:100%;border-radius:10px;cursor:pointer}
+.wa{background:#25D366;color:#fff;border:0;width:100%;padding:8px;border-radius:10px;font-weight:bold;cursor:pointer}
+.page{display:none;padding:0 12px}
+.page.show{display:block}
+.item{background:#fff;padding:8px;border-radius:10px;display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.item img{width:60px;height:60px;object-fit:cover;border-radius:8px}
+.buy{background:#25D366;width:100%;padding:13px;cursor:pointer}
+.nav{position:fixed;bottom:10px;left:10px;right:10px;background:#fff2e9;border:1px solid #e8c9c0;display:flex;justify-content:space-around;padding:10px 0;z-index:9999;border-radius:25px;box-shadow:0 4px 15px rgba(0,0,0,.15)}
+.nav div{text-align:center;font-size:12px;color:#666;cursor:pointer;flex:1;user-select:none}
+.nav .on{color:#d94f70;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;display:none;align-items:center;justify-content:center;padding:10px}
+.overlay.open{display:flex}
+.modal{background:#fff;width:100%;max-width:700px;border-radius:16px;max-height:92vh;overflow:auto}
+.mhead{padding:12px;display:flex;justify-content:space-between;background:#fdf2f0}
+.field{width:100%;padding:10px;border-radius:10px;border:1px solid #ddd;margin-bottom:8px;background:#fff}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:20000;opacity:0;pointer-events:none;transition:.3s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
 <div id="home"><div class="hero"><video id="heroVid" autoplay muted loop playsinline src="52344edb409a4cfe2e12bf2279598102.mp4"></video><div><h1>MOMO STORE</h1><p>تشكيلة جديدة 🔥</p></div></div><div class="top"><b onclick="tap()">MOMO STORE ❤️</b><button onclick="go('cart')">🛒 السلة (<span id="count">0</span>)</button></div><div class="search"><input id="s" placeholder="دور على فستان..." oninput="show()"></div><div class="cats" id="cats"></div><div style="padding:0 12px 8px"><b>أحسن اختياراتنا</b> <span id="cnt"></span></div><div class="grid" id="grid"></div></div>
 <div id="shop" class="page"><h2 style="padding:12px 0">كل المنتجات 🛍️</h2><div class="grid" id="grid2"></div></div>
 <div id="fav" class="page"><h2 style="padding:12px 0">المفضلة 🤍</h2><div class="grid" id="gridF"></div><p id="noF" style="text-align:center;color:#999;padding:20px">لسه مفيش حاجة</p></div>
 <div id="cart" class="page"><h2 style="padding:12px 0">السلة 🛒</h2><div id="list"></div><h3 id="tot"></h3><input id="nm" class="field" placeholder="اسمك"><input id="ph" class="field" placeholder="رقم الموبايل"><input id="ad" class="field" placeholder="العنوان"><button class="buy" onclick="order()">اطلب واتساب 🟢</button></div>
-<div id="me" class="page"><h2 style="padding:12px 0">حسابي 👤</h2><div style="background:#fff;padding:20px;border-radius:16px;text-align:center"><h3>MoMo للملابس الجاهزة</h3><a href="https://wa.me/201080174906" style="display:block;background:#25D366;color:#fff;padding:12px;border-radius:10px;text-decoration:none;margin-top:12px;font-weight:bold">واتساب 01080174906</a><button onclick="openPin()" style="margin-top:12px;padding:10px 18px;border-radius:14px;border:1px solid #ddd;background:#fdf2f0;cursor:pointer;font-weight:bold">🔐 دخول صاحب المحل - 1234</button></div></div>
+<div id="me" class="page"><h2 style="padding:12px 0">حسابي 👤</h2><div style="background:#fff;padding:20px;border-radius:16px;text-align:center"><h3>MoMo للملابس الجاهزة</h3><a href="https://wa.me/201000899039" style="display:block;background:#25D366;color:#fff;padding:12px;border-radius:10px;text-decoration:none;margin-top:12px;font-weight:bold">واتساب 01000899039</a><button onclick="openPin()" style="margin-top:12px;padding:10px 18px;border-radius:14px;border:1px solid #ddd;background:#fdf2f0;cursor:pointer;font-weight:bold">🔐 دخول صاحب المحل - 1234</button></div></div>
 <div class="nav"><div class="on" id="bHome" onclick="go('home')">🏠<br>الرئيسية</div><div id="bShop" onclick="go('shop')">🛍️<br>المتجر</div><div id="bFav" onclick="go('fav')">🤍<br>المفضلة</div><div id="bCart" onclick="go('cart')">🛒<br>السلة</div><div id="bMe" onclick="go('me')">👤<br>حسابي</div></div>
 <div class="overlay" id="dm" onclick="if(event.target===this)closeDm()"><div class="modal"><div class="mhead"><h3 id="dmT"></h3><button onclick="closeDm()" style="border:0;background:#f06a8a;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div><div id="dmB" style="padding:14px"></div></div></div>
 <div class="overlay" id="pinM" onclick="if(event.target===this)closePin()"><div class="modal" style="max-width:340px"><div class="mhead"><h3>🔐 صاحب المحل</h3><button onclick="closePin()" style="border:0;background:#f06a8a;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div><div style="padding:14px"><input id="pin" type="password" class="field" placeholder="كلمة السر 1234"><button class="add" onclick="checkPin()">دخول</button></div></div></div>
 <div class="overlay" id="adM" onclick="if(event.target===this)closeAd()"><div class="modal"><div class="mhead"><h3>⚙️ إدارة MOMO</h3><button onclick="closeAd()" style="border:0;background:#f06a8a;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div><div id="adB" style="padding:14px"></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var WA="201000899039",cats=["الكل","فساتين","جواكت","جينز","بلوزات","عبايات وسوت"],cur="الكل",sizes=["S","M","L","XL","2XL","3XL"],FB="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600";
-  var DEF=[
-    {id:1,name:"فستان صيفي وردي شيك",price:750,old:950,cat:"فساتين",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",stock:8,colors:["وردي","ابيض","بيج","اسود"],desc:"فستان صيفي خامة ناعمة ومريحة للخروجات."},
-    {id:2,name:"جاكيت جينز كاجوال",price:890,old:1100,cat:"جواكت",img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600",stock:5,colors:["اسود","بيج","بني"],desc:"جاكيت عملي وشيك يناسب كل الأوقات."},
-    {id:3,name:"بلوزة كلاسيك بيج",price:550,old:700,cat:"بلوزات",img:"https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=600",stock:10,colors:["بيج","ابيض","اسود"],desc:"بلوزة ناعمة بتصميم عصري."}
-  ];
-  var P=JSON.parse(JSON.stringify(DEF)), cart=[];
-  try{var saved=JSON.parse(localStorage.getItem("momo_products")||"null"); if(saved&&saved.length) P=saved;}catch(e){}
-  try{cart=JSON.parse(localStorage.getItem("c")||"[]")}catch(e){}
-  var favs=[];try{favs=JSON.parse(localStorage.getItem("f")||"[]")}catch(e){}
+var WA="201000899039";
+var cats=["الكل","فساتين","جواكت","جينز","بلوزات","عبايات وسوت"];
+var cur="الكل";
+var sizes=["S","M","L","XL","2XL","3XL"];
+var FB="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600";
+var DEF=[
+{id:1,name:"فستان صيفي وردي شيك",price:750,old:950,cat:"فساتين",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",stock:8,colors:["وردي","ابيض","بيج","اسود"],desc:"فستان صيفي خامة ناعمة ومريحة للخروجات."},
+{id:2,name:"جاكيت جينز كاجوال",price:890,old:1100,cat:"جواكت",img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600",stock:5,colors:["اسود","بيج","بني"],desc:"جاكيت عملي وشيك يناسب كل الأوقات."},
+{id:3,name:"بلوزة كلاسيك بيج",price:550,old:700,cat:"بلوزات",img:"https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=600",stock:10,colors:["بيج","ابيض","اسود"],desc:"بلوزة ناعمة بتصميم عصري."}
+];
+var P=JSON.parse(JSON.stringify(DEF));
+try{var saved=JSON.parse(localStorage.getItem("momo_products")||"null"); if(saved&&saved.length) P=saved;}catch(e){}
+var cart=[];
+try{cart=JSON.parse(localStorage.getItem("c")||"[]")}catch(e){}
+var favs=[];
+try{favs=JSON.parse(localStorage.getItem("f")||"[]")}catch(e){}
 var sel={},taps=0;
-var adminColors = [];
-function toggleAdminColor(el, name){ var idx = adminColors.indexOf(name); if(idx > -1){ adminColors.splice(idx,1); el.classList.remove("sel"); } else { adminColors.push(name); el.classList.add("sel"); } };
-  function saveP(){try{localStorage.setItem("momo_products",JSON.stringify(P))}catch(e){}}
-  function col(n){var m={"زيتي":"#5a6b3f","اسود":"#222","بيج":"#e8d5b5","ابيض":"#fff","وردي":"#f8a5c2","موف":"#8e6bb8","بني":"#8b5a2b","نبيتي":"#7a1f2b","برجندي":"#6e1423"};return m[n]||"#ccc"}
-  function toast(t){var e=document.getElementById("toast");e.innerText=t;e.classList.add("show");setTimeout(function(){e.classList.remove("show")},2000)}
-  function go(p){document.getElementById("home").style.display=p=="home"?"block":"none";["shop","fav","cart","me"].forEach(function(x){document.getElementById(x).classList.toggle("show",x==p)});["bHome","bShop","bFav","bCart","bMe"].forEach(function(x){document.getElementById(x).classList.remove("on")});var btnMap={home:"bHome",shop:"bShop",fav:"bFav",cart:"bCart",me:"bMe"};if(btnMap[p])document.getElementById(btnMap[p]).classList.add("on");if(p=="shop")showShop();if(p=="fav")showFav();if(p=="cart")showCart();window.scrollTo(0,0)}
-  function tap(){taps++;if(taps>=5){taps=0;openPin()}setTimeout(function(){taps=0},2000)}
-  function setC(c,el){cur=c;document.querySelectorAll(".cats button").forEach(function(b){b.classList.remove("on")});el.classList.add("on");show()}
-  function pick(el,t,i,v){sel[i+"_"+t]=v;el.parentElement.querySelectorAll(t=="c"?".color":".size").forEach(function(x){x.classList.remove("sel")});el.classList.add("sel")}
-  function card(p,i){var colors=p.colors||["اسود","بيج"];var cs=colors.map(function(c){return '<div class="color" style="background:'+col(c)+'" onclick="event.stopPropagation();pick(this,\'c\','+i+',\''+c+'\')"></div>'}).join("");var ss=sizes.map(function(s){return '<div class="size" onclick="event.stopPropagation();pick(this,\'s\','+i+',\''+s+'\')">'+s+'</div>'}).join("");var f=favs.indexOf(p.id)>-1?"❤️":"🤍";var stock=p.stock!==undefined?p.stock:10;var st=stock<=0?"خلص 😢":(stock<=3?"باقي "+stock+" بس":"متوفر ✅");return '<div class="card"><img src="'+p.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'" onclick="openDm('+i+')"><button class="fav" onclick="tf(\''+p.id+'\')">'+f+'</button><h4 onclick="openDm('+i+')">'+p.name+'</h4><div style="font-size:11px;color:#777">'+p.cat+' - '+st+'</div><div class="price">'+p.price+' جنيه <s style="color:#999;font-size:11px">'+(p.old||"")+'</s></div><div style="font-size:11px">اللون</div><div class="row">'+cs+'</div><div style="font-size:11px">المقاس</div><div class="row">'+ss+'</div><button class="add" onclick="add('+i+')">🛒 اضف للسلة</button><button class="wa" style="margin-top:5px" onclick="waOne('+i+')">💬 واتساب</button></div>'}
-  function show(){document.getElementById("cats").innerHTML=cats.map(function(c){return '<button class="'+(c==cur?"on":"")+'" onclick="setC(\''+c+'\',this)">'+c+'</button>'}).join("");var q=document.getElementById("s").value.toLowerCase();var f=P.filter(function(p){return (cur=="الكل"||p.cat==cur)&&p.name.toLowerCase().indexOf(q)>-1});document.getElementById("grid").innerHTML=f.map(function(p){return card(p,P.indexOf(p))}).join("")||"<p style='text-align:center;padding:20px'>مفيش نتيجة</p>";document.getElementById("cnt").innerText=P.length+" موديل"}
-  function showShop(){document.getElementById("grid2").innerHTML=P.map(function(p,i){return card(p,i)}).join("")}
-  function showFav(){var f=favs.map(function(id){var idx=P.findIndex(function(p){return p.id==id});return idx>-1?card(P[idx],idx):""}).join("");document.getElementById("gridF").innerHTML=f;document.getElementById("noF").style.display=favs.length?"none":"block"}
-  function tf(id){var x=favs.indexOf(id);if(x>-1)favs.splice(x,1);else favs.push(id);localStorage.setItem("f",JSON.stringify(favs));show();showFav()}
-  function add(i){var p=P[i];var colors=p.colors||["اسود","بيج"];var c=sel[i+"_c"]||colors[0];var s=sel[i+"_s"]||"M";cart.push({name:p.name,price:p.price,c:c,s:s,img:p.img});localStorage.setItem("c",JSON.stringify(cart));document.getElementById("count").innerText=cart.length;toast("اتضاف ✅ "+p.name)}
-  function waOne(i){var p=P[i];var colors=p.colors||["اسود","بيج"];var c=sel[i+"_c"]||colors[0];var s=sel[i+"_s"]||"M";window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("عايزة أسأل على "+p.name+" - "+c+" - "+s+" - "+p.price+" جنيه"))}
-  function showCart(){if(!cart.length){document.getElementById("list").innerHTML="<p style='text-align:center;padding:15px'>السلة فاضية</p>";document.getElementById("tot").innerText="";return}document.getElementById("list").innerHTML=cart.map(function(x,i){return '<div class="item"><img src="'+x.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'"><div style="flex:1"><b>'+x.name+'</b><br>'+x.c+' - '+x.s+'<br><b>'+x.price+' جنيه</b></div><button onclick="del(\'cart\','+i+')" style="background:#ff3b30;color:#fff;border:0;padding:5px 9px;border-radius:7px;cursor:pointer">✕</button></div>'}).join("");var t=0;cart.forEach(function(x){t+=x.price});document.getElementById("tot").innerText="الاجمالي: "+t+" جنيه"}
-  function del(type,i){cart.splice(i,1);localStorage.setItem("c",JSON.stringify(cart));document.getElementById("count").innerText=cart.length;showCart()}
-  function order(){if(!cart.length)return alert("السلة فاضية");var n=document.getElementById("nm").value||"عميل";var ph=document.getElementById("ph").value||"";var a=document.getElementById("ad").value||"";var t=0;cart.forEach(function(x){t+=x.price});var lines=cart.map(function(x,i){return (i+1)+"- "+x.name+" | "+x.c+" | "+x.s+" | "+x.price}).join("\n");window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("اهلا انا "+n+" رقمي "+ph+"\n"+lines+"\nالاجمالي "+t+"\nالعنوان "+a))}
-  function openDm(i){var p=P[i];var colors=p.colors||["اسود","بيج"];document.getElementById("dmT").innerText=p.name;document.getElementById("dmB").innerHTML='<img src="'+p.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'" style="width:100%;height:280px;object-fit:cover;border-radius:12px"><h3 style="margin:10px 0">'+p.name+'</h3><div class="price">'+p.price+' جنيه</div><p style="font-size:13px;color:#555;margin:8px 0">'+(p.desc||"")+'</p><div style="font-size:12px">الالوان: '+colors.join(" - ")+'</div><div style="font-size:12px">المقاسات: S - M - L - XL - 2XL - 3XL</div><button class="add" style="margin-top:10px;padding:11px" onclick="add('+i+');closeDm()">🛒 اضف للسلة</button>';document.getElementById("dm").classList.add("open")}
-  function closeDm(){document.getElementById("dm").classList.remove("open")}
-  function openPin(){document.getElementById("pinM").classList.add("open")}
-  function closePin(){document.getElementById("pinM").classList.remove("open")}
-  function checkPin(){if(document.getElementById("pin").value=="1234"){closePin();openAd()}else alert("غلط")}
-  function openAd(){document.getElementById("adM").classList.add("open");renderAd()}
-  function closeAd(){document.getElementById("adM").classList.remove("open")}
-  function renderAd(){document.getElementById("adB").innerHTML='<b>🎥 تغيير فيديو الواجهة (من الجهاز)</b><input id="nVidFile" type="file" accept="video/*" class="field" style="margin-top:5px"><button id="btnVid" class="add" style="background:#f06a8a;margin-bottom:12px" onclick="updateHeroVid()">تحديث الفيديو 🎬</button><hr style="margin:12px 0"><b>➕ إضافة موديل جديد (صورة من الجهاز)</b><input id="nName" class="field" style="margin-top:5px" placeholder="اسم الموديل"><input id="nPrice" type="number" class="field" placeholder="السعر"><label style="font-size:12px;color:#555;display:block;margin-bottom:4px">اختاري صورة الموديل من الاستوديو:</label><input id="nImgFile" type="file" accept="image/*" class="field"><select id="nCat" class="field"><option>فساتين</option><option>جواكت</option><option>جينز</option><option>بلوزات</option><option>عبايات وسوت</option></select><input id="nCol" class="field" placeholder="الوان: اسود,بيج"><button id="btnAdd" class="add" onclick="addNew()">إضافة الموديل ✅</button><hr style="margin:12px 0"><b>الموديلات الحالية ('+P.length+')</b>'+P.map(function(p,i){return '<div style="display:flex;gap:8px;align-items:center;background:#fdf2f0;padding:6px;border-radius:8px;margin-top:6px"><img src="'+p.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'" style="width:50px;height:50px;object-fit:cover;border-radius:6px"><div style="flex:1;font-size:12px"><b>'+p.name+'</b><br>'+p.price+' جنيه</div><button onclick="delP('+i+')" style="background:#e60000;color:#fff;border:0;padding:5px 9px;border-radius:7px;cursor:pointer">✕</button></div>'}).join("")}
-  function compressImage(file,callback){var reader=new FileReader();reader.onload=function(e){var img=new Image();img.onload=function(){var canvas=document.createElement('canvas');var maxW=600;var scale=maxW/img.width;if(scale<1){canvas.width=maxW;canvas.height=img.height*scale}else{canvas.width=img.width;canvas.height=img.height}var ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);callback(canvas.toDataURL('image/jpeg',0.7))};img.src=e.target.result};reader.readAsDataURL(file)}
-  function delP(i){if(!confirm("متأكدة تحذفي "+P[i].name+" ؟"))return;P.splice(i,1);saveP();show();renderAd();toast("اتحذف ✅")}
-  function addNew(){var n=document.getElementById("nName").value.trim();var pr=parseInt(document.getElementById("nPrice").value||0);var fileInput=document.getElementById("nImgFile");var ct=document.getElementById("nCat").value;var co=document.getElementById("nCol").value.split(",").map(function(s){return s.trim()}).filter(Boolean);if(!n||!pr)return alert("اكتبي اسم الموديل والسعر الأول");if(!fileInput.files||!fileInput.files[0])return alert("اختاري صورة للموديل من الجهاز");var btn=document.getElementById("btnAdd");btn.innerText="جاري الإضافة... ⏳";btn.disabled=true;compressImage(fileInput.files[0],function(dataUrl){P.push({id:Date.now(),name:n,price:pr,old:"",cat:ct,img:dataUrl,stock:10,colors:co.length?co:["اسود"],desc:""});saveP();show();renderAd();toast("اتضاف ✅ "+n);closeAd()})}
-  function updateHeroVid(){var vidInput=document.getElementById("nVidFile");if(!vidInput.files||!vidInput.files[0])return alert("اختاري فيديو من الجهاز الأول");var file=vidInput.files[0];if(file.size>15*1024*1024)return alert("حجم الفيديو كبير! يفضل فيديو أقل من 15 ميجا.");var btn=document.getElementById("btnVid");btn.innerText="جاري رفع الفيديو... ⏳";btn.disabled=true;var reader=new FileReader();reader.onload=function(e){try{localStorage.setItem("momo_hero",e.target.result);document.getElementById("heroVid").src=e.target.result}catch(err){}toast("تم تحديث فيديو الواجهة ✅");btn.innerText="تحديث الفيديو 🎬";btn.disabled=false;closeAd()};reader.readAsDataURL(file)}
-  window.addNew=addNew;window.updateHeroVid=updateHeroVid;window.delP=delP;window.renderAd=renderAd;
-  show();document.getElementById("count").innerText=cart.length;
-  try{var hv=localStorage.getItem("momo_hero");if(hv)document.getElementById("heroVid").src=hv}catch(e){}
-</script>
-</body></html>
+var adminColors=[];
+var ALL_COLORS=["اسود","ابيض","بيج","وردي","موف","بني","نبيتي","برجندي","زيتي","رمادي","أزرق","أخضر"];
+
+function toggleAdminColor(el,name){
+  var idx=adminColors.indexOf(name);
+  if(idx>-1){adminColors.splice(idx,1);el.classList.remove("sel");}
+  else{adminColors.push(name);el.classList.add("sel");}
+}
+function saveP(){try{localStorage.setItem("momo_products",JSON.stringify(P))}catch(e){}}
+function col(n){var m={"زيتي":"#5a6b3f","اسود":"#222","بيج":"#e8d5b5","ابيض":"#fff","وردي":"#f8a5c2","موف":"#8e6bb8","بني":"#8b5a2b","نبيتي":"#7a1f2b","برجندي":"#6e1423","رمادي":"#999","أزرق":"#2b6cb0","أخضر":"#2f855a"};return m[n]||"#ccc"}
+function toast(t){var e=document.getElementById("toast");e.innerText=t;e.classList.add("show");setTimeout(function(){e.classList.remove("show")},2000)}
+function go(p){document.getElementById("home").style.display=p=="home"?"block":"none";["shop","fav","cart","me"].forEach(function(x){document.getElementById(x).classList.toggle("show",x==p)});["bHome","bShop","bFav","bCart","bMe"].forEach(function(x){document.getElementById(x).classList.remove("on")});var btnMap={home:"bHome",shop:"bShop",fav:"bFav",cart:"bCart",me:"bMe"};if(btnMap[p])document.getElementById(btnMap[p]).classList.add("on");if(p=="shop")showShop();if(p=="fav")showFav();if(p=="cart")showCart();window.scrollTo(0,0)}
+function tap(){taps++;if(taps>=5){taps=0;openPin()}setTimeout(function(){taps=0},2000)}
+function setC(c,el){cur=c;document.querySelectorAll(".cats button").forEach(function(b){b.classList.remove("on")});el.classList.add("on");show()}
+function pick(el,t,i,v){sel[i+"_"+t]=v;el.parentElement.querySelectorAll(t=="c"?".color":".size").forEach(function(x){x.classList.remove("sel")});el.classList.add("sel")}
+function card(p,i){
+  var colors=p.colors||["اسود","بيج"];
+  var cs=colors.map(function(c){return '<div class="color" style="background:'+col(c)+'" onclick="event.stopPropagation();pick(this,\'c\','+i+',\''+c+'\')" title="'+c+'"></div>'}).join("");
+  var ss=sizes.map(function(s){return '<div class="size" onclick="event.stopPropagation();pick(this,\'s\','+i+',\''+s+'\')">'+s+'</div>'}).join("");
+  var f=favs.indexOf(p.id)>-1?"❤️":"🤍";
+  var stock=p.stock!==undefined?p.stock:10;
+  var st=stock<=0?"خلص 😢":(stock<=3?"باقي "+stock+" بس":"متوفر ✅");
+  return '<div class="card"><img src="'+p.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'" onclick="openDm('+i+')"><button class="fav" onclick="tf(\''+p.id+'\')">'+f+'</button><h4 onclick="openDm('+i+')">'+p.name+'</h4><div style="font-size:11px;color:#777">'+p.cat+' - '+st+'</div><div class="price">'+p.price+' جنيه <s style="color:#999;font-size:11px">'+(p.old||"")+'</s></div><div style="font-size:11px">اللون</div><div class="row">'+cs+'</div><div style="font-size:11px">المقاس</div><div class="row">'+ss+'</div><button class="add" onclick="add('+i+')">🛒 اضف للسلة</button><button class="wa" style="margin-top:5px" onclick="waOne('+i+')">💬 واتساب</button></div>'
+}
+function show(){document.getElementById("cats").innerHTML=cats.map(function(c){return '<button class="'+(c==cur?"on":"")+'" onclick="setC(\''+c+'\',this)">'+c+'</button>'}).join("");var q=document.getElementById("s").value.toLowerCase();var f=P.filter(function(p){return (cur=="الكل"||p.cat==cur)&&p.name.toLowerCase().indexOf(q)>-1});document.getElementById("grid").innerHTML=f.map(function(p){return card(p,P.indexOf(p))}).join("")||"<p style='text-align:center;padding:20px'>مفيش نتيجة</p>";document.getElementById("cnt").innerText=P.length+" موديل"}
+function showShop(){document.getElementById("grid2").innerHTML=P.map(function(p,i){return card(p,i)}).join("")}
+function showFav(){var f=favs.map(function(id){var idx=P.findIndex(function(p){return p.id==id});return idx>-1?card(P[idx],idx):""}).join("");document.getElementById("gridF").innerHTML=f;document.getElementById("noF").style.display=favs.length?"none":"block"}
+function tf(id){var x=favs.indexOf(id);if(x>-1)favs.splice(x,1);else favs.push(id);localStorage.setItem("f",JSON.stringify(favs));show();showFav()}
+function add(i){var p=P[i];var colors=p.colors||["اسود","بيج"];var c=sel[i+"_c"]||colors[0];var s=sel[i+"_s"]||"M";cart.push({name:p.name,price:p.price,c:c,s:s,img:p.img});localStorage.setItem("c",JSON.stringify(cart));document.getElementById("count").innerText=cart.length;toast("اتضاف ✅ "+p.name+" - "+c)}
+function waOne(i){var p=P[i];var colors=p.colors||["اسود","بيج"];var c=sel[i+"_c"]||colors[0];var s=sel[i+"_s"]||"M";window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("عايزة أسأل على "+p.name+" - "+c+" - "+s+" - "+p.price+" جنيه"))}
+function showCart(){if(!cart.length){document.getElementById("list").innerHTML="<p style='text-align:center;padding:15px'>السلة فاضية</p>";document.getElementById("tot").innerText="";return}document.getElementById("list").innerHTML=cart.map(function(x,i){return '<div class="item"><img src="'+x.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'"><div style="flex:1"><b>'+x.name+'</b><br>'+x.c+' - '+x.s+'<br><b>'+x.price+' جنيه</b></div><button onclick="del(\'cart\','+i+')" style="background:#ff3b30;color:#fff;border:0;padding:5px 9px;border-radius:7px;cursor:pointer">✕</button></div>'}).join("");var t=0;cart.forEach(function(x){t+=x.price});document.getElementById("tot").innerText="الاجمالي: "+t+" جنيه"}
+function del(type,i){cart.splice(i,1);localStorage.setItem("c",JSON.stringify(cart));document.getElementById("count").innerText=cart.length;showCart()}
+function order(){if(!cart.length)return alert("السلة فاضية");var n=document.getElementById("nm").value||"عميل";var ph=document.getElementById("ph").value||"";var a=document.getElementById("ad").value||"";var t=0;cart.forEach(function(x){t+=x.price});var lines=cart.map(function(x,i){return (i+1)+"- "+x.name+" | "+x.c+" | "+x.s+" | "+x.price}).join("\n");window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("اهلا انا "+n+" رقمي "+ph+"\n"+lines+"\nالاجمالي "+t+"\nالعنوان "+a))}
+function openDm(i){var p=P[i];var colors=p.colors||["اسود","بيج"];document.getElementById("dmT").innerText=p.name;document.getElementById("dmB").innerHTML='<img src="'+p.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'" style="width:100%;height:280px;object-fit:cover;border-radius:12px"><h3 style="margin:10px 0">'+p.name+'</h3><div class="price">'+p.price+' جنيه</div><p style="font-size:13px;color:#555;margin:8px 0">'+(p.desc||"")+'</p><div style="font-size:12px">الالوان: '+colors.join(" - ")+'</div><div style="font-size:12px">المقاسات: S - M - L - XL - 2XL - 3XL</div><button class="add" style="margin-top:10px;padding:11px" onclick="add('+i+');closeDm()">🛒 اضف للسلة</button>';document.getElementById("dm").classList.add("open")}
+function closeDm(){document.getElementById("dm").classList.remove("open")}
+function openPin(){document.getElementById("pinM").classList.add("open")}
+function closePin(){document.getElementById("pinM").classList.remove("open")}
+function checkPin(){if(document.getElementById("pin").value=="1234"){closePin();openAd()}else alert("غلط")}
+function openAd(){document.getElementById("adM").classList.add("open");renderAd()}
+function closeAd(){document.getElementById("adM").classList.remove("open")}
+
+function renderAd(){
+  var colorsHtml = ALL_COLORS.map(function(c){
+    var isSel = adminColors.indexOf(c) > -1 ? "sel" : "";
+    return '<div class="color '+isSel+'" style="background:'+col(c)+';width:34px;height:34px" onclick="toggleAdminColor(this,\''+c+'\')" title="'+c+'"></div>';
+  }).join("");
+  document.getElementById("adB").innerHTML =
+  '<b>🎥 تغيير فيديو الواجهة (من الجهاز)</b>' +
+  '<input id="nVidFile" type="file" accept="video/*" class="field" style="margin-top:5px">' +
+  '<button id="btnVid" class="add" style="background:#f06a8a;margin-bottom:12px" onclick="updateHeroVid()">تحديث الفيديو 🎬</button>' +
+  '<hr style="margin:12px 0">' +
+  '<b>➕ إضافة موديل جديد (صورة من الجهاز)</b>' +
+  '<input id="nName" class="field" style="margin-top:5px" placeholder="اسم الموديل">' +
+  '<input id="nPrice" type="number" class="field" placeholder="السعر">' +
+  '<label style="font-size:12px;color:#555;display:block;margin-bottom:4px">اختاري صورة الموديل من الاستوديو:</label>' +
+  '<input id="nImgFile" type="file" accept="image/*" class="field">' +
+  '<select id="nCat" class="field"><option>فساتين</option><option>جواكت</option><option>جينز</option><option>بلوزات</option><option>عبايات وسوت</option></select>' +
+  '<div style="font-size:13px;font-weight:bold;margin-bottom:6px">🎨 اختاري الألوان - دوسي على الدايرة:</div>' +
+  '<div class="row" style="justify-content:flex-start;background:#fdf2f0;padding:10px;border-radius:10px;margin-bottom:8px">' + colorsHtml + '</div>' +
+  '<div style="font-size:11px;color:#888;margin-bottom:8px">المختار: '+(adminColors.length ? adminColors.join(" - ") : "لسه مختارتش - دوسي على الدواير")+'</div>' +
+  '<button id="btnAdd" class="add" onclick="addNew()">إضافة الموديل ✅</button>' +
+  '<hr style="margin:12px 0">' +
+  '<b>الموديلات الحالية ('+P.length+')</b>' +
+  P.map(function(p,i){return '<div style="display:flex;gap:8px;align-items:center;background:#fdf2f0;padding:6px;border-radius:8px;margin-top:6px"><img src="'+p.img+'" onerror="this.onerror=null;this.src=\''+FB+'\'" style="width:50px;height:50px;object-fit:cover;border-radius:6px"><div style="flex:1;font-size:12px"><b>'+p.name+'</b><br>'+p.price+' جنيه</div><button onclick="delP('+i+')" style="background:#e60000;color:#fff;border:0;padding:5px 9px;border-radius:7px;cursor:pointer">✕</button></div>'}).join("");
+}
+function compressImage(file,callback){var reader=new FileReader();reader.onload=function(e){var img=new Image();img.onload=function(){var canvas=document.createElement('canvas');var maxW=600;var scale=maxW/img.width;if(scale<1){canvas.width=maxW;canvas.height=img.height*scale}else{canvas.width=img.width;canvas.height=img.height}var ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);callback(canvas.toDataURL('image/jpeg',0.7))};img.src=e.target.result};reader.readAsDataURL(file)}
+function delP(i){if(!confirm("متأكدة تحذفي "+P[i].name+" ؟"))return;P.splice(i,1);saveP();show();renderAd();toast("اتحذف ✅")}
+function addNew(){
+  var n=document.getElementById("nName").value.trim();
+  var pr=parseInt(document.getElementById("nPrice").value||0);
+  var fileInput=document.getElementById("nImgFile");
+  var ct=document.getElementById("nCat").value;
+  var co=adminColors.slice();
+  if(!n||!pr)return alert("اكتبي اسم الموديل والسعر الأول");
+  if(!fileInput.files||!fileInput.files[0])return alert("اختاري صورة للموديل من الجهاز");
+  if(!co.length)return alert("اختاري لون واحد على الأقل من الدواير");
+  var btn=document.getElementById("btnAdd");btn.innerText="جاري الإضافة... ⏳";btn.disabled=true;
+  compressImage(fileInput.files[0],function(dataUrl){
+    P.push({id:Date.now(),name:n,price:pr,old:"",cat:ct,img:dataUrl,stock:10,colors:co,desc:""});
+    saveP();adminColors=[];show();renderAd();toast("اتضاف ✅ "+n);closeAd();
+  });
+}
+function updateHeroVid(){
+  var vidInput=document.getElementById("nVidFile");
+  if(!vidInput.files||!vidInput.files[0])return alert("اختاري فيديو من الجهاز الأول");
+  var file=vidInput.files[0];
+  if(file.size>15*1024*1024)return alert("حجم الفيديو كبير! يفضل فيديو أقل من 15 ميجا.");
+  var btn=document.getElementById("btnVid");btn.innerText="جاري رفع الفيديو... ⏳";btn.disabled=true;
+  var reader=new FileReader();
+  reader.onload=function(e){try{localStorage.setItem("momo_hero",e.target.result);document.getElementById("heroVid").src=e.target.result}catch(err){}toast("تم تحديث فيديو الواجهة ✅");btn.innerText="تحديث الفيديو 🎬";btn.disabled=false;closeAd()};
+  reader.read
