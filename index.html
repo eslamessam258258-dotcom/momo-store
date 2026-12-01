@@ -18,6 +18,7 @@
   ];
   var P=JSON.parse(JSON.stringify(DEF)), PKeys=[], cart=[];
   try{cart=JSON.parse(localStorage.getItem("c")||"[]")}catch(e){}
+  try{var sv=JSON.parse(localStorage.getItem("momo_products")||"null"); if(sv&&sv.length) P=sv;}catch(e){}
   var favs=[];try{favs=JSON.parse(localStorage.getItem("f")||"[]")}catch(e){}
   var sel={},taps=0;
   function col(n){var m={"زيتي":"#5a6b3f","اسود":"#222","بيج":"#e8d5b5","ابيض":"#fff","وردي":"#f8a5c2","موف":"#8e6bb8","بني":"#8b5a2b","نبيتي":"#7a1f2b"};return m[n]||"#ccc"}
@@ -145,46 +146,12 @@
     };
     reader.readAsDataURL(file);
   }
-  show();
-  document.getElementById("count").innerText = cart.length;
-</script>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-  const firebaseConfig = {
-    apiKey: "AIzaSyDR2M_2YYaklg-KalmgfEeh2luwfrvpfeI",
-    authDomain: "momo-store-ffe81.firebaseapp.com",
-    databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com",
-    projectId: "momo-store-ffe81",
-    storageBucket: "momo-store-ffe81.firebasestorage.app",
-    messagingSenderId: "157623429000",
-    appId: "1:157623429000:web:29c2b73889e2d08330bc3d",
-    measurementId: "G-14C8DQ3EEN"
-  };
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-  window.updateHeroVid = function() {
-    var vidInput = document.getElementById("nVidFile");
-    if (!vidInput.files || !vidInput.files[0]) return alert("اختاري فيديو من الجهاز الأول");
-    var file = vidInput.files[0];
-    if (file.size > 15 * 1024 * 1024) return alert("حجم الفيديو كبير! يفضل فيديو أقل من 15 ميجا.");
-    var btn = document.getElementById("btnVid");
-    btn.innerText = "جاري رفع الفيديو... ⏳";
-    btn.disabled = true;
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      set(ref(db, 'settings/heroVideo'), e.target.result).then(function() {
-        toast("تم تحديث فيديو الواجهة للكل! 🎬✅");
-        btn.innerText = "تحديث الفيديو 🎬";
-        btn.disabled = false;
-        closeAd();
-      }).catch(function(err) {
-        alert("خطأ: " + err.message);
-        btn.innerText = "تحديث الفيديو 🎬";
-        btn.disabled = false;
-      });
-    };
-    reader.readAsDataURL(file);
+  // --- تصليح زراير صاحب المحل - شغالة حتى لو Firebase وقع ---
+  window.delP = function(i){
+    if(!confirm("متأكدة تحذفي "+P[i].name+" ؟")) return;
+    P.splice(i,1);
+    try{localStorage.setItem("momo_products",JSON.stringify(P))}catch(e){}
+    show(); renderAd(); toast("اتحذف ✅");
   };
   window.addNew = function(){
     var n=document.getElementById("nName").value.trim();
@@ -193,5 +160,30 @@
     var ct=document.getElementById("nCat").value;
     var co=document.getElementById("nCol").value.split(",").map(function(s){return s.trim()}).filter(Boolean);
     if(!n||!pr) return alert("اكتبي اسم الموديل والسعر الأول");
-    if(!fileInput.files || !fileInput.files[0]) return alert("اختاري صورة للموديل من الجهاز");
-    if(!co.length) co=["
+    if(!fileInput.files||!fileInput.files[0]) return alert("اختاري صورة للموديل من الجهاز");
+    if(!co.length) co=["اسود"];
+    var btn=document.getElementById("btnAdd");
+    btn.innerText="جاري الإضافة... ⏳"; btn.disabled=true;
+    compressImage(fileInput.files[0],function(dataUrl){
+      P.push({id:Date.now(),name:n,price:pr,old:"",cat:ct,img:dataUrl,stock:10,colors:co,desc:""});
+      try{localStorage.setItem("momo_products",JSON.stringify(P))}catch(e){}
+      show(); renderAd(); toast("اتضاف ✅ "+n); closeAd();
+    });
+  };
+  window.updateHeroVid = function(){
+    var v=document.getElementById("nVidFile");
+    if(!v.files||!v.files[0]) return alert("اختاري فيديو من الجهاز الأول");
+    var r=new FileReader();
+    r.onload=function(e){
+      try{localStorage.setItem("momo_hero",e.target.result)}catch(err){}
+      document.getElementById("heroVid").src=e.target.result;
+      toast("تم تحديث فيديو الواجهة ✅"); closeAd();
+    };
+    r.readAsDataURL(v.files[0]);
+  };
+  show();
+  document.getElementById("count").innerText = cart.length;
+  try{var hv=localStorage.getItem("momo_hero"); if(hv) document.getElementById("heroVid").src=hv;}catch(e){}
+</script>
+</body>
+</html>
