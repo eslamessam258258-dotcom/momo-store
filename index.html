@@ -85,5 +85,6 @@ const db = getDatabase(app);
 window["fbDB"]=db;window["fbSet"]=set;window["fbPush"]=push;window["fbRef"]=ref;window["fbRemove"]=remove;window["fbOK"]=true;
 onValue(ref(db,"products"),function(snap){
 var val=snap["val"]();
-if(val&&Object["keys"](val)["length"]){
-var cloud=Object["keys"](val)["map"](function(k){var o=val[k];o["_key"]=k;if(o["stock"]===undefined||o["stock"
+if(val){
+P=Object["keys"](val)["map"](function(k){var o=val[k];o["_key"]=k;if(o["stock"]===undefined||o["stock"]===null)o["stock"]=36;return o});
+show
