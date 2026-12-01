@@ -18,7 +18,6 @@
   ];
   var P=JSON.parse(JSON.stringify(DEF)), PKeys=[], cart=[];
   try{cart=JSON.parse(localStorage.getItem("c")||"[]")}catch(e){}
-  try{var sv=JSON.parse(localStorage.getItem("momo_products")||"null"); if(sv&&sv.length) P=sv;}catch(e){}
   var favs=[];try{favs=JSON.parse(localStorage.getItem("f")||"[]")}catch(e){}
   var sel={},taps=0;
   function col(n){var m={"زيتي":"#5a6b3f","اسود":"#222","بيج":"#e8d5b5","ابيض":"#fff","وردي":"#f8a5c2","موف":"#8e6bb8","بني":"#8b5a2b","نبيتي":"#7a1f2b"};return m[n]||"#ccc"}
@@ -146,12 +145,12 @@
     };
     reader.readAsDataURL(file);
   }
-  // --- تصليح زراير صاحب المحل - شغالة حتى لو Firebase وقع ---
+  // نسخة احتياطية لو Firebase ما حملش - بتشتغل عندك بس
   window.delP = function(i){
     if(!confirm("متأكدة تحذفي "+P[i].name+" ؟")) return;
     P.splice(i,1);
     try{localStorage.setItem("momo_products",JSON.stringify(P))}catch(e){}
-    show(); renderAd(); toast("اتحذف ✅");
+    show(); renderAd(); toast("اتحذف ✅ - لو Firebase شغال هيتحذف عند الكل");
   };
   window.addNew = function(){
     var n=document.getElementById("nName").value.trim();
@@ -162,12 +161,10 @@
     if(!n||!pr) return alert("اكتبي اسم الموديل والسعر الأول");
     if(!fileInput.files||!fileInput.files[0]) return alert("اختاري صورة للموديل من الجهاز");
     if(!co.length) co=["اسود"];
-    var btn=document.getElementById("btnAdd");
-    btn.innerText="جاري الإضافة... ⏳"; btn.disabled=true;
     compressImage(fileInput.files[0],function(dataUrl){
       P.push({id:Date.now(),name:n,price:pr,old:"",cat:ct,img:dataUrl,stock:10,colors:co,desc:""});
       try{localStorage.setItem("momo_products",JSON.stringify(P))}catch(e){}
-      show(); renderAd(); toast("اتضاف ✅ "+n); closeAd();
+      show(); renderAd(); toast("اتضاف ✅ عندك بس - افتحي النت عشان يوصل للكل"); closeAd();
     });
   };
   window.updateHeroVid = function(){
@@ -177,7 +174,7 @@
     r.onload=function(e){
       try{localStorage.setItem("momo_hero",e.target.result)}catch(err){}
       document.getElementById("heroVid").src=e.target.result;
-      toast("تم تحديث فيديو الواجهة ✅"); closeAd();
+      toast("تم تحديث الفيديو ✅ عندك بس"); closeAd();
     };
     r.readAsDataURL(v.files[0]);
   };
@@ -185,5 +182,11 @@
   document.getElementById("count").innerText = cart.length;
   try{var hv=localStorage.getItem("momo_hero"); if(hv) document.getElementById("heroVid").src=hv;}catch(e){}
 </script>
-</body>
-</html>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyDR2M_2YYaklg-KalmgfEeh2luwfrvpfeI",
+    authDomain: "momo-store-ffe81.firebaseapp.com",
+    databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com",
+    projectI
