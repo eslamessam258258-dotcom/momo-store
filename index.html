@@ -17,16 +17,16 @@ var cats=["الكل","فساتين","جواكت","جينز","بلوزات","عب
 var cur="الكل";
 var sizes=["S","M","L","XL","2XL","3XL"];
 var DEF=[];
-var deletedIds=[];try{deletedIds=JSON["parse"](localStorage["getItem"]("momo_deleted")||"[]")}catch(e){}
-function isDeleted(id){for(var d=0;d<deletedIds["length"];d++){if(deletedIds[d]==id)return true}return false}
-var P=DEF["filter"](function(p){return !isDeleted(p["id"])});
-try{var localSaved=JSON["parse"](localStorage["getItem"]("momo_backup")||"[]");if(localSaved["length"]){for(var li=0;li<localSaved["length"];li++){if(isDeleted(localSaved[li]["id"]))continue;var exists=false;for(var ej=0;ej<P["length"];ej++){if(P[ej]["id"]==localSaved[li]["id"])exists=true}if(!exists)P["push"](localSaved[li])}}}catch(e){}
+try{localStorage["removeItem"]("momo_deleted");localStorage["removeItem"]("momo_backup")}catch(e){}
+var deletedIds=[];
+function isDeleted(id){return false}
+var P=DEF["slice"]();
 var cart=[];try{cart=JSON["parse"](localStorage["getItem"]("c")||"[]")}catch(e){}
 var favs=[];try{favs=JSON["parse"](localStorage["getItem"]("f")||"[]")}catch(e){}
 var sel={};var taps=0;
 function col(n){var m={"زيتي":"#5a6b3f","اسود":"#222","بيج":"#e8d5b5","ابيض":"#fff","وردي":"#f8a5c2","موف":"#8e6bb8","بني":"#8b5a2b","نبيتي":"#7a1f2b"};return m[n]||"#ccc"}
 function toast(t){var e=$("toast");e["innerText"]=t;e["classList"]["add"]("show");setTimeout(function(){e["classList"]["remove"]("show")},2000)}
-function saveBackup(){try{var onlyNew=P["filter"](function(p){return p["id"]>1000});localStorage["setItem"]("momo_backup",JSON["stringify"](onlyNew))}catch(e){}}
+function saveBackup(){}
 function saveStockToCloud(p){if(window["fbOK"]&&p["_key"]&&window["fbSet"]){try{var copy={};for(var k in p){if(k!=="_key")copy[k]=p[k]};window["fbSet"](window["fbRef"](window["fbDB"],"products/"+p["_key"]),copy)}catch(e){}}}
 function go(p){$("home")["style"]["display"]=p=="home"?"block":"none";["shop","fav","cart","me"]["forEach"](function(x){$(x)["classList"]["toggle"]("show",x==p)});["bHome","bShop","bFav","bCart","bMe"]["forEach"](function(x){$(x)["classList"]["remove"]("on")});var m={home:"bHome",shop:"bShop",fav:"bFav",cart:"bCart",me:"bMe"};if(m[p])$(m[p])["classList"]["add"]("on");if(p=="shop")showShop();if(p=="fav")showFav();if(p=="cart")showCart();window["scrollTo"](0,0)}
 function tap(){taps++;if(taps>=5){taps=0;openPin()}setTimeout(function(){taps=0},2000)}
@@ -58,7 +58,7 @@ var t=0;cart["forEach"](function(x){t+=x["price"]});
 var lines=cart["map"](function(x,i){return (i+1)+"- "+x["name"]+" | "+x["c"]+" | "+x["s"]+" | "+x["price"]})["join"]("\n");
 window["open"]("https://wa.me/"+WA+"?text="+encodeURIComponent("اهلا انا "+n+" رقمي "+ph+"\n"+lines+"\nالاجمالي "+t+"\nالعنوان "+a));
 for(var i=0;i<cart["length"];i++){for(var j=0;j<P["length"];j++){if(P[j]["name"]==cart[i]["name"]){if(P[j]["stock"]===undefined||P[j]["stock"]===null)P[j]["stock"]=36;if(P[j]["stock"]>0)P[j]["stock"]=P[j]["stock"]-1;saveStockToCloud(P[j]);}}}
-saveBackup();cart=[];localStorage["setItem"]("c",JSON["stringify"](cart));$("count")["innerText"]="0";show();showCart();toast("تم الطلب - الكمية نقصت");
+cart=[];localStorage["setItem"]("c",JSON["stringify"](cart));$("count")["innerText"]="0";show();showCart();toast("تم الطلب - الكمية نقصت");
 }
 function openDm(i){var p=P[i];var colors=p["colors"]||["اسود","بيج"];$("dmT")["innerText"]=p["name"];$("dmB")["innerHTML"]='<img src="'+p["img"]+'" style="width:100%;height:280px;object-fit:cover"><h3>'+p["name"]+'</h3>'+stockText(p)+'<div class="price">'+p["price"]+' جنيه</div><p>'+(p["desc"]||"")+'</p><div>الالوان: '+colors["join"](" - ")+'</div><button class="add" onclick="add('+i+');closeDm()">اضف للسلة</button>';$("dm")["classList"]["add"]("open")}
 function closeDm(){$("dm")["classList"]["remove"]("open")}
@@ -71,12 +71,21 @@ function renderAd(){
 var st=window["fbOK"]?"متصل بالنت - هيوصل للكل":"مش متصل - هيتحفظ عندك بس";
 $("adB")["innerHTML"]='<b>تغيير فيديو الواجهة</b><input id="nVidFile" type="file" accept="video/mp4" class="field"><button id="btnVid" class="add" style="background:#f06a8a;margin-bottom:12px" onclick="updateHeroVid()">تحديث الفيديو</button><hr><b>اضافة موديل جديد - الكمية 36 تلقائي</b><div style="font-size:12px;color:#888">'+st+'</div><input id="nName" class="field" placeholder="اسم الموديل"><input id="nPrice" type="number" class="field" placeholder="السعر"><input id="nImgFile" type="file" accept="image/jpeg" class="field"><select id="nCat" class="field"><option>فساتين</option><option>جواكت</option><option>جينز</option><option>بلوزات</option><option>عبايات وسوت</option></select><input id="nCol" class="field" placeholder="الوان: اسود,بيج"><button id="btnAdd" class="add" onclick="addNew()">اضافة الموديل</button><hr><b>الموديلات الحالية ('+P["length"]+')</b>'+P["map"](function(p,i){var s=p["stock"];if(s===undefined||s===null)s=36;return '<div style="display:flex;gap:8px;background:#fdf2f0;padding:6px;border-radius:8px;margin-top:6px"><img src="'+p["img"]+'" style="width:50px;height:50px"><div style="flex:1"><b>'+p["name"]+'</b><br>'+p["price"]+' جنيه<br><span style="font-size:12px">باقي: '+s+' حتة</span><br><button onclick="restock('+i+')" style="margin-top:4px;padding:4px 8px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">ارجعها 36</button></div><button onclick="delP('+i+')">X</button></div>'})["join"]("");
 }
-function restock(i){P[i]["stock"]=36;saveStockToCloud(P[i]);saveBackup();show();renderAd();toast("رجعت 36 حتة")}
+function restock(i){P[i]["stock"]=36;saveStockToCloud(P[i]);show();renderAd();toast("رجعت 36 حتة")}
 function compressImage(file,callback){var reader=new FileReader();reader["onload"]=function(e){var img=new Image();img["onload"]=function(){var canvas=document["createElement"]("canvas");var maxW=600;var scale=maxW/img["width"];if(scale<1){canvas["width"]=maxW;canvas["height"]=img["height"]/(1/scale)}else{canvas["width"]=img["width"];canvas["height"]=img["height"]}var ctx=canvas["getContext"]("2d");ctx["drawImage"](img,0,0,canvas["width"],canvas["height"]);callback(canvas["toDataURL"]("image/jpeg",0.7))};img["src"]=e["target"]["result"]};reader["readAsDataURL"](file)}
-function delP(i){var p=P[i];if(!confirm("متأكدة تحذفي "+p["name"]+" ؟"))return;if(window["fbOK"]&&p["_key"]&&window["fbRemove"]){try{window["fbRemove"](window["fbRef"](window["fbDB"],"products/"+p["_key"]))}catch(e){}}if(!isDeleted(p["id"])){deletedIds["push"](p["id"]);try{localStorage["setItem"]("momo_deleted",JSON["stringify"](deletedIds))}catch(e){}if(window["fbOK"]&&window["fbSet"]){try{window["fbSet"](window["fbRef"](window["fbDB"],"deleted/"+p["id"]),true)}catch(e){}}}P["splice"](i,1);saveBackup();show();renderAd();toast("اتحذف نهائي")}
-function addNew(){var n=$("nName")["value"]["trim"]();var pr=parseInt($("nPrice")["value"]||0);var fileInput=$("nImgFile");var ct=$("nCat")["value"];var co=$("nCol")["value"]["split"](",")["map"](function(s){return s["trim"]()})["filter"](Boolean);if(!n||!pr)return alert("اكتبي اسم الموديل والسعر الاول");if(!fileInput["files"]||!fileInput["files"][0])return alert("اختاري صورة للموديل");if(!co["length"])co=["اسود"];var btn=$("btnAdd");btn["innerText"]="جاري الاضافة...";btn["disabled"]=true;compressImage(fileInput["files"][0],function(dataUrl){var newP={id:Date["now"](),name:n,price:pr,old:"",cat:ct,img:dataUrl,stock:36,colors:co,desc:""};P["push"](newP);saveBackup();show();if(window["fbOK"]&&window["fbPush"]){try{var nr=window["fbPush"](window["fbRef"](window["fbDB"],"products"));window["fbSet"](nr,newP)["then"](function(){newP["_key"]=nr["key"];saveBackup();toast("اتضاف للكل - 36 حتة")})["catch"](function(){toast("اتحفظ عندك بس - مشكلة نت")})}catch(e){toast("اتحفظ عندك بس")}}else{toast("اتحفظ عندك بس - افتحي النت")};btn["innerText"]="اضافة الموديل";btn["disabled"]=false;closeAd()})}
+function delP(i){var p=P[i];if(!confirm("متأكدة تحذفي "+p["name"]+" ؟"))return;if(window["fbOK"]&&p["_key"]&&window["fbRemove"]){try{window["fbRemove"](window["fbRef"](window["fbDB"],"products/"+p["_key"]))}catch(e){}}P["splice"](i,1);show();renderAd();toast("اتحذف")}
+function addNew(){var n=$("nName")["value"]["trim"]();var pr=parseInt($("nPrice")["value"]||0);var fileInput=$("nImgFile");var ct=$("nCat")["value"];var co=$("nCol")["value"]["split"](",")["map"](function(s){return s["trim"]()})["filter"](Boolean);if(!n||!pr)return alert("اكتبي اسم الموديل والسعر الاول");if(!fileInput["files"]||!fileInput["files"][0])return alert("اختاري صورة للموديل");if(!co["length"])co=["اسود"];var btn=$("btnAdd");btn["innerText"]="جاري الاضافة...";btn["disabled"]=true;compressImage(fileInput["files"][0],function(dataUrl){var newP={id:Date["now"](),name:n,price:pr,old:"",cat:ct,img:dataUrl,stock:36,colors:co,desc:""};P["push"](newP);show();if(window["fbOK"]&&window["fbPush"]){try{var nr=window["fbPush"](window["fbRef"](window["fbDB"],"products"));window["fbSet"](nr,newP)["then"](function(){newP["_key"]=nr["key"];toast("اتضاف للكل - 36 حتة")})["catch"](function(){toast("اتحفظ عندك بس - مشكلة نت")})}catch(e){toast("اتحفظ عندك بس")}}else{toast("اتحفظ عندك بس - افتحي النت")};btn["innerText"]="اضافة الموديل";btn["disabled"]=false;closeAd()})}
 function updateHeroVid(){var v=$("nVidFile");if(!v["files"]||!v["files"][0])return alert("اختاري فيديو الاول");var file=v["files"][0];if(file["size"]>15728640)return alert("حجم الفيديو كبير");var btn=$("btnVid");btn["innerText"]="جاري الرفع...";btn["disabled"]=true;var r=new FileReader();r["onload"]=function(e){$("heroVid")["src"]=e["target"]["result"];if(window["fbOK"]&&window["fbSet"]){try{window["fbSet"](window["fbRef"](window["fbDB"],"settings/heroVideo"),e["target"]["result"])["then"](function(){toast("تم تحديث الفيديو للكل")})}catch(err){toast("تم تحديث الفيديو عندك بس")}}else{toast("تم تحديث الفيديو عندك بس")};btn["innerText"]="تحديث الفيديو";btn["disabled"]=false;closeAd()};r["readAsDataURL"](file)}
 show();$("count")["innerText"]=cart["length"];
 </script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+const firebaseConfig = {apiKey: "AIzaSyDR2M_2YYaklg-KalmgfEeh2luwfrvpfeI",authDomain: "momo-store-ffe81.firebaseapp.com",databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com",projectId: "momo-store-ffe81",storageBucket: "momo-store-ffe81.firebasestorage.app",messagingSenderId: "157623429000",appId: "1:157623429000:web:29c2b73889e2d08330bc3d",measurementId: "G-14C8DQ3EEN"};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+window["fbDB"]=db;window["fbSet"]=set;window["fbPush"]=push;window["fbRef"]=ref;window["fbRemove"]=remove;window["fbOK"]=true;
+onValue(ref(db,"products"),function(snap){
+var val=snap["val"]();
+if(val&&Object["keys"](val)["length"]){
+var cloud=Object["keys"](val)["map"](function(k){var o=val[k];o["_k
