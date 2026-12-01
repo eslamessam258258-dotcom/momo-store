@@ -11,7 +11,7 @@
 <div class="overlay" id="adM" onclick="if(event.target===this)closeAd()"><div class="modal"><div class="mhead"><h3>⚙️ إدارة MOMO</h3><button onclick="closeAd()" style="border:0;background:#f06a8a;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div><div id="adB" style="padding:14px"></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
-  var WA="201080174906",cats=["الكل","فساتين","جواكت","جينز","بلوزات","عبايات وسوت"],cur="الكل",sizes=["S","M","L","XL","2XL","3XL"],FB="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600";
+var WA="201000899039",cats=["الكل","فساتين","جواكت","جينز","بلوزات","عبايات وسوت"],cur="الكل",sizes=["S","M","L","XL","2XL","3XL"],FB="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600";
   var DEF=[
     {id:1,name:"فستان صيفي وردي شيك",price:750,old:950,cat:"فساتين",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",stock:8,colors:["وردي","ابيض","بيج","اسود"],desc:"فستان صيفي خامة ناعمة ومريحة للخروجات."},
     {id:2,name:"جاكيت جينز كاجوال",price:890,old:1100,cat:"جواكت",img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600",stock:5,colors:["اسود","بيج","بني"],desc:"جاكيت عملي وشيك يناسب كل الأوقات."},
@@ -21,7 +21,9 @@
   try{var saved=JSON.parse(localStorage.getItem("momo_products")||"null"); if(saved&&saved.length) P=saved;}catch(e){}
   try{cart=JSON.parse(localStorage.getItem("c")||"[]")}catch(e){}
   var favs=[];try{favs=JSON.parse(localStorage.getItem("f")||"[]")}catch(e){}
-  var sel={},taps=0;
+var sel={},taps=0;
+var adminColors = [];
+function toggleAdminColor(el, name){ var idx = adminColors.indexOf(name); if(idx > -1){ adminColors.splice(idx,1); el.classList.remove("sel"); } else { adminColors.push(name); el.classList.add("sel"); } };
   function saveP(){try{localStorage.setItem("momo_products",JSON.stringify(P))}catch(e){}}
   function col(n){var m={"زيتي":"#5a6b3f","اسود":"#222","بيج":"#e8d5b5","ابيض":"#fff","وردي":"#f8a5c2","موف":"#8e6bb8","بني":"#8b5a2b","نبيتي":"#7a1f2b","برجندي":"#6e1423"};return m[n]||"#ccc"}
   function toast(t){var e=document.getElementById("toast");e.innerText=t;e.classList.add("show");setTimeout(function(){e.classList.remove("show")},2000)}
