@@ -202,15 +202,11 @@ button{cursor:pointer;border:0}
  <div class="modal-box">
   <div class="modal-head"><h3>لوحة إدارة المتجر</h3><button class="close" onclick="closeModal('adminModal')">×</button></div>
 
-  <h4>إضافة منتج جديد</h4>
-  <div class="field"><label>اسم المنتج</label><input id="inName" placeholder="اسم المنتج"></div>
-  <div class="field"><label>السعر بالجنيه</label><input id="inPrice" type="number" placeholder="السعر"></div>
-  <div class="field"><label>الكمية المتاحة (عدد)</label><input id="inStock" type="number" placeholder="مثال: 5" value="5"></div>
-  <div class="field"><label>الألوان (أكواد أو أسماء مفصولة بفاصلة: #000, #dfb9b2, #eadccd)</label><input id="inColors" placeholder="#000, #dfb9b2, #eadccd"></div>
-  <div class="field"><label>المقاسات (افصل بينها بفاصلة)</label><input id="inSizes" placeholder="S, M, L, XL"></div>
-  <div class="field"><label>اختر صورة المنتج من الجهاز 🖼️</label><input type="file" id="inImgFile" accept="image/*"></div>
-  <button class="full-btn" onclick="addProduct()">حفظ المنتج</button>
-
+  db.ref("store/products").on("value",snapshot=>{
+ const data=snapshot.val();
+ products=data?Object.values(data):[];
+ filterProducts();
+});
   <hr style="margin:20px 0;border:0;border-top:1px solid #eee">
   <h4>🎥 تغيير فيديو الواجهة</h4>
   <div class="field"><label>ملف الفيديو الجديد</label><input type="file" id="videoFile" accept="video/*"></div>
