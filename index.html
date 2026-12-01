@@ -11,12 +11,11 @@
 <div class="toast" id="toast"></div>
 <script>
 function $(id){return document["getElementById"](id)}
-window["fbDB"]=null;window["fbOK"]=false;window["fbSet"]=null;window["fbPush"]=null;window["fbRef"]=null;window["fbRemove"]=null;window["fbOn"]=null;
+window["fbDB"]=null;window["fbOK"]=false;window["fbSet"]=null;window["fbPush"]=null;window["fbRef"]=null;window["fbRemove"]=null;
 var WA="201000899039";
 var cats=["الكل","فساتين","جواكت","جينز","بلوزات","عبايات وسوت"];
 var cur="الكل";
 var sizes=["S","M","L","XL","2XL","3XL"];
-var FB="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600";
 var DEF=[
 {id:1,name:"فستان صيفي وردي شيك",price:750,old:950,cat:"فساتين",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",stock:36,colors:["وردي","ابيض","بيج","اسود"],desc:"فستان صيفي خامة ناعمة"},
 {id:2,name:"جاكيت جينز كاجوال",price:890,old:1100,cat:"جواكت",img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600",stock:36,colors:["اسود","بيج","بني"],desc:"جاكيت عملي وشيك"},
@@ -48,7 +47,7 @@ function showShop(){$("grid2")["innerHTML"]=P["map"](function(p,i){return card(p
 function showFav(){var f=favs["map"](function(id){var idx=-1;for(var k=0;k<P["length"];k++){if(P[k]["id"]==id)idx=k}return idx>-1?card(P[idx],idx):""})["join"]("");$("gridF")["innerHTML"]=f;$("noF")["style"]["display"]=favs["length"]?"none":"block"}
 function tf(id){var x=favs["indexOf"](id);if(x>-1)favs["splice"](x,1);else favs["push"](id);localStorage["setItem"]("f",JSON["stringify"](favs));show();showFav()}
 function countInCart(name){var c=0;for(var i=0;i<cart["length"];i++){if(cart[i]["name"]==name)c++}return c}
-function add(i){var p=P[i];var s=p["stock"];if(s===undefined||s===null)s=36;if(s<=0)return alert("الموديل ده خلص");if(countInCart(p["name"])>=s)return alert("دي اخر كمية موجودة - باقي "+s+" حتة بس");var colors=p["colors"]||["اسود","بيج"];var c=sel[i+"_c"]||colors[0];var s2=sel[i+"_s"]||"M";cart["push"]({name:p["name"],price:p["price"],c:c,s:s2,img:p["img"]});localStorage["setItem"]("c",JSON["stringify"](cart));$("count")["innerText"]=cart["length"];toast("اتضاف "+p["name"])}
+function add(i){var p=P[i];var s=p["stock"];if(s===undefined||s===null)s=36;if(s<=0)return alert("الموديل ده خلص");if(countInCart(p["name"])>=s)return alert("دي اخر كمية - باقي "+s+" حتة بس");var colors=p["colors"]||["اسود","بيج"];var c=sel[i+"_c"]||colors[0];var s2=sel[i+"_s"]||"M";cart["push"]({name:p["name"],price:p["price"],c:c,s:s2,img:p["img"]});localStorage["setItem"]("c",JSON["stringify"](cart));$("count")["innerText"]=cart["length"];toast("اتضاف "+p["name"])}
 function waOne(i){var p=P[i];var s=p["stock"];if(s!==undefined&&s<=0)return alert("الموديل ده خلص");var colors=p["colors"]||["اسود","بيج"];var c=sel[i+"_c"]||colors[0];var s2=sel[i+"_s"]||"M";window["open"]("https://wa.me/"+WA+"?text="+encodeURIComponent("عايزة اسال على "+p["name"]+" - "+c+" - "+s2+" - "+p["price"]+" جنيه"))}
 function showCart(){if(!cart["length"]){$("list")["innerHTML"]="السلة فاضية";$("tot")["innerText"]="";return}$("list")["innerHTML"]=cart["map"](function(x,i){return '<div class="item"><img src="'+x["img"]+'"><div style="flex:1"><b>'+x["name"]+'</b><br>'+x["c"]+' - '+x["s"]+'<br><b>'+x["price"]+' جنيه</b></div><button onclick="delCart('+i+')">X</button></div>'})["join"]("");var t=0;cart["forEach"](function(x){t+=x["price"]});$("tot")["innerText"]="الاجمالي: "+t+" جنيه"}
 function delCart(i){cart["splice"](i,1);localStorage["setItem"]("c",JSON["stringify"](cart));$("count")["innerText"]=cart["length"];showCart()}
@@ -58,17 +57,8 @@ var n=$("nm")["value"]||"عميل";var ph=$("ph")["value"]||"";var a=$("ad")["va
 var t=0;cart["forEach"](function(x){t+=x["price"]});
 var lines=cart["map"](function(x,i){return (i+1)+"- "+x["name"]+" | "+x["c"]+" | "+x["s"]+" | "+x["price"]})["join"]("\n");
 window["open"]("https://wa.me/"+WA+"?text="+encodeURIComponent("اهلا انا "+n+" رقمي "+ph+"\n"+lines+"\nالاجمالي "+t+"\nالعنوان "+a));
-for(var i=0;i<cart["length"];i++){
-for(var j=0;j<P["length"];j++){
-if(P[j]["name"]==cart[i]["name"]){
-if(P[j]["stock"]===undefined||P[j]["stock"]===null)P[j]["stock"]=36;
-if(P[j]["stock"]>0)P[j]["stock"]=P[j]["stock"]-1;
-saveStockToCloud(P[j]);
-}
-}
-}
-cart=[];localStorage["setItem"]("c",JSON["stringify"](cart));$("count")["innerText"]="0";
-show();showCart();toast("تم الطلب - الكمية نقصت");
+for(var i=0;i<cart["length"];i++){for(var j=0;j<P["length"];j++){if(P[j]["name"]==cart[i]["name"]){if(P[j]["stock"]===undefined||P[j]["stock"]===null)P[j]["stock"]=36;if(P[j]["stock"]>0)P[j]["stock"]=P[j]["stock"]-1;saveStockToCloud(P[j]);}}}
+cart=[];localStorage["setItem"]("c",JSON["stringify"](cart));$("count")["innerText"]="0";show();showCart();toast("تم الطلب - الكمية نقصت");
 }
 function openDm(i){var p=P[i];var colors=p["colors"]||["اسود","بيج"];$("dmT")["innerText"]=p["name"];$("dmB")["innerHTML"]='<img src="'+p["img"]+'" style="width:100%;height:280px;object-fit:cover"><h3>'+p["name"]+'</h3>'+stockText(p)+'<div class="price">'+p["price"]+' جنيه</div><p>'+(p["desc"]||"")+'</p><div>الالوان: '+colors["join"](" - ")+'</div><button class="add" onclick="add('+i+');closeDm()">اضف للسلة</button>';$("dm")["classList"]["add"]("open")}
 function closeDm(){$("dm")["classList"]["remove"]("open")}
@@ -79,7 +69,7 @@ function openAd(){$("adM")["classList"]["add"]("open");renderAd()}
 function closeAd(){$("adM")["classList"]["remove"]("open")}
 function renderAd(){
 var st=window["fbOK"]?"متصل بالنت - هيوصل للكل":"مش متصل - هيتحفظ عندك بس";
-$("adB")["innerHTML"]='<b>تغيير فيديو الواجهة</b><input id="nVidFile" type="file" accept="video/mp4" class="field"><button id="btnVid" class="add" style="background:#f06a8a;margin-bottom:12px" onclick="updateHeroVid()">تحديث الفيديو</button><hr><b>اضافة موديل جديد - الكمية هتبقى 36 تلقائي</b><div style="font-size:12px;color:#888">'+st+'</div><input id="nName" class="field" placeholder="اسم الموديل"><input id="nPrice" type="number" class="field" placeholder="السعر"><input id="nImgFile" type="file" accept="image/jpeg" class="field"><select id="nCat" class="field"><option>فساتين</option><option>جواكت</option><option>جينز</option><option>بلوزات</option><option>عبايات وسوت</option></select><input id="nCol" class="field" placeholder="الوان: اسود,بيج"><button id="btnAdd" class="add" onclick="addNew()">اضافة الموديل</button><hr><b>الموديلات الحالية ('+P["length"]+')</b>'+P["map"](function(p,i){var s=p["stock"];if(s===undefined||s===null)s=36;return '<div style="display:flex;gap:8px;background:#fdf2f0;padding:6px;border-radius:8px;margin-top:6px"><img src="'+p["img"]+'" style="width:50px;height:50px"><div style="flex:1"><b>'+p["name"]+'</b><br>'+p["price"]+' جنيه<br><span style="font-size:12px">باقي: '+s+' حتة</span><br><button onclick="restock('+i+')" style="margin-top:4px;padding:4px 8px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">ارجعها 36</button></div><button onclick="delP('+i+')">X</button></div>'})["join"]("");
+$("adB")["innerHTML"]='<b>تغيير فيديو الواجهة</b><input id="nVidFile" type="file" accept="video/mp4" class="field"><button id="btnVid" class="add" style="background:#f06a8a;margin-bottom:12px" onclick="updateHeroVid()">تحديث الفيديو</button><hr><b>اضافة موديل جديد - الكمية 36 تلقائي</b><div style="font-size:12px;color:#888">'+st+'</div><input id="nName" class="field" placeholder="اسم الموديل"><input id="nPrice" type="number" class="field" placeholder="السعر"><input id="nImgFile" type="file" accept="image/jpeg" class="field"><select id="nCat" class="field"><option>فساتين</option><option>جواكت</option><option>جينز</option><option>بلوزات</option><option>عبايات وسوت</option></select><input id="nCol" class="field" placeholder="الوان: اسود,بيج"><button id="btnAdd" class="add" onclick="addNew()">اضافة الموديل</button><hr><b>الموديلات الحالية ('+P["length"]+')</b>'+P["map"](function(p,i){var s=p["stock"];if(s===undefined||s===null)s=36;return '<div style="display:flex;gap:8px;background:#fdf2f0;padding:6px;border-radius:8px;margin-top:6px"><img src="'+p["img"]+'" style="width:50px;height:50px"><div style="flex:1"><b>'+p["name"]+'</b><br>'+p["price"]+' جنيه<br><span style="font-size:12px">باقي: '+s+' حتة</span><br><button onclick="restock('+i+')" style="margin-top:4px;padding:4px 8px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">ارجعها 36</button></div><button onclick="delP('+i+')">X</button></div>'})["join"]("");
 }
 function restock(i){P[i]["stock"]=36;saveStockToCloud(P[i]);show();renderAd();toast("رجعت 36 حتة")}
 function compressImage(file,callback){var reader=new FileReader();reader["onload"]=function(e){var img=new Image();img["onload"]=function(){var canvas=document["createElement"]("canvas");var maxW=600;var scale=maxW/img["width"];if(scale<1){canvas["width"]=maxW;canvas["height"]=img["height"]/(1/scale)}else{canvas["width"]=img["width"];canvas["height"]=img["height"]}var ctx=canvas["getContext"]("2d");ctx["drawImage"](img,0,0,canvas["width"],canvas["height"]);callback(canvas["toDataURL"]("image/jpeg",0.7))};img["src"]=e["target"]["result"]};reader["readAsDataURL"](file)}
@@ -91,4 +81,4 @@ show();$("count")["innerText"]=cart["length"];
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-const firebaseConfig = {apiKey: "AIzaSyDR2M_2YYaklg-KalmgfEeh2luwfrvpfeI",authDomain: "momo-store-ffe81.firebaseapp.com",databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com",projectId: "momo-store
+const firebaseConfig = {apiKey: "AIzaSyDR2M_2YYaklg-KalmgfEeh2luwfrvpfeI",authDomain: "momo-store-ffe81.firebaseapp.com",databaseURL: "https://momo-store-ffe81-default-rtdb.firebaseio.com",projectId: "momo-store-ffe81",storageBucket: "momo-store-ffe81.firebasestorage.app",messagingSenderId: "157623429000",appId: "1:157623429000:
