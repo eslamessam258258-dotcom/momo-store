@@ -55,7 +55,8 @@ button{cursor:pointer;border:0}
  border:1px solid #eee5dd;box-shadow:0 4px 15px #00000009;
  position:relative;
 }
-.card img{width:100%;height:175px;object-fit:cover;background:#eee}
+.card img{width:100%;height:175px;object-fit:cover;background:#eee;cursor:pointer;transition:transform 0.2s}
+.card img:hover{opacity:0.95}
 .card-body{padding:11px}
 .card-title{font-size:13px;font-weight:bold}
 .price{color:#a65f51;font-weight:bold;margin:8px 0}
@@ -76,7 +77,6 @@ button{cursor:pointer;border:0}
 }
 .empty{grid-column:1/-1;text-align:center;padding:30px;color:#888}
 
-/* دوائر الألوان */
 .color-picker { display: flex; gap: 8px; margin: 10px 0; }
 .color-circle {
  width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
@@ -112,6 +112,9 @@ button{cursor:pointer;border:0}
  width:100%;background:#171717;color:white;
  padding:13px;border-radius:14px;margin-top:8px;
 }
+.del-btn{
+ background:#d9534f;color:white;padding:7px 12px;border-radius:10px;font-size:11px;
+}
 .total{background:#f6eee8;padding:15px;border-radius:15px;margin:15px 0;font-weight:bold}
 .item-row{
  padding:12px 0;border-bottom:1px solid #eee;
@@ -119,6 +122,12 @@ button{cursor:pointer;border:0}
 }
 .small-btn{background:#eee;border-radius:10px;padding:7px 10px}
 .info{font-size:12px;line-height:1.9;color:#777;margin:10px 0}
+
+/* نافذة تكبير الصورة */
+.image-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;align-items:center;justify-content:center;padding:20px;}
+.image-modal img{max-width:100%;max-height:90vh;border-radius:15px;object-fit:contain;}
+.image-modal-close{position:absolute;top:20px;left:20px;background:white;color:black;padding:10px 15px;border-radius:50%;font-weight:bold;font-size:18px;cursor:pointer;}
+
 @media(max-width:480px){.hero{height:340px}.card img{height:155px}}
 </style>
 </head>
@@ -202,16 +211,30 @@ button{cursor:pointer;border:0}
  <div class="modal-box">
   <div class="modal-head"><h3>لوحة إدارة المتجر</h3><button class="close" onclick="closeModal('adminModal')">×</button></div>
 
-  db.ref("store/products").on("value",snapshot=>{
- const data=snapshot.val();
- products=data?Object.values(data):[];
- filterProducts();
-});
+  <h4>➕ إضافة منتج جديد</h4>
+  <div class="field"><label>اسم المنتج</label><input id="inName" placeholder="اسم المنتج"></div>
+  <div class="field"><label>السعر بالجنيه</label><input id="inPrice" type="number" placeholder="السعر"></div>
+  <div class="field"><label>الكمية المتاحة</label><input id="inStock" type="number" placeholder="مثال: 5" value="5"></div>
+  <div class="field"><label>الألوان (#000, #dfb9b2)</label><input id="inColors" placeholder="#000, #dfb9b2, #eadccd"></div>
+  <div class="field"><label>المقاسات</label><input id="inSizes" placeholder="S, M, L, XL"></div>
+  <div class="field"><label>اختر صورة المنتج من الجهاز 🖼️</label><input type="file" id="inImgFile" accept="image/*"></div>
+  <button class="full-btn" onclick="addProduct()">حفظ المنتج</button>
+
+  <hr style="margin:20px 0;border:0;border-top:1px solid #eee">
+  <h4>🗑️ إدارة وحذف المنتجات</h4>
+  <div id="adminProductsList" style="max-height: 200px; overflow-y: auto; margin-top: 10px;"></div>
+
   <hr style="margin:20px 0;border:0;border-top:1px solid #eee">
   <h4>🎥 تغيير فيديو الواجهة</h4>
   <div class="field"><label>ملف الفيديو الجديد</label><input type="file" id="videoFile" accept="video/*"></div>
   <button class="full-btn" onclick="saveVideoFile()">تغيير وحفظ الفيديو</button>
  </div>
+</div>
+
+<!-- نافذة تكبير الصورة -->
+<div class="image-modal" id="imageModal" onclick="closeImageModal()">
+ <span class="image-modal-close">&times;</span>
+ <img id="zoomedImg" src="" alt="صورة مكبرة">
 </div>
 
 <script>
@@ -221,7 +244,7 @@ const firebaseConfig = {
 
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-const STORE_PHONE = "201080174906";
+const STORE_PHONE = "201000899039"; // الرقم الجديد المطلوب
 
 let products=[];
 let cart=JSON.parse(localStorage.getItem("momoCart")||"[]");
@@ -237,8 +260,12 @@ function saveLocal(){
 function updateCartCount(){
  document.getElementById("cartCount").textContent=cart.reduce((s,p)=>s+Number(p.qty),0);
 }
-function openModal(id){document.getElementById(id).style.display="flex"}
+function openModal(id){
+ document.getElementById(id).style.display="flex";
+ if(id === 'adminModal') renderAdminProducts();
+}
 function closeModal(id){document.getElementById(id).style.display="none"}
+
 function escapeHtml(v){
  return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 }
@@ -249,6 +276,9 @@ db.ref("store/products").on("value",snapshot=>{
   {id:1,name:"فستان راقي وردي",price:899,stock:3,sizes:"S, M, L",colors:"#dfb9b2, #eadccd, #171717",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"}
  ];
  filterProducts();
+ if(document.getElementById("adminModal").style.display === "flex"){
+  renderAdminProducts();
+ }
 });
 
 db.ref("store/heroVideo").on("value",snapshot=>{
@@ -271,9 +301,11 @@ function render(items,elementId){
 
   const card=document.createElement("div");
   card.className="card";
+  
   const img=document.createElement("img");
   img.src=p.img||"";
   img.alt=p.name||"منتج";
+  img.onclick = () => openImageModal(p.img); // تكبير الصورة عند الضغط عليها
   img.onerror=()=>img.style.display="none";
 
   const body=document.createElement("div");
@@ -317,6 +349,48 @@ function render(items,elementId){
  });
 }
 
+// دوال تكبير الصورة
+function openImageModal(url){
+ if(!url) return;
+ document.getElementById("zoomedImg").src = url;
+ document.getElementById("imageModal").style.display = "flex";
+}
+function closeImageModal(){
+ document.getElementById("imageModal").style.display = "none";
+}
+
+// عرض المنتجات داخل لوحة الإدارة مع زر الحذف
+function renderAdminProducts(){
+ const list = document.getElementById("adminProductsList");
+ list.innerHTML = "";
+ if(!products.length){
+  list.innerHTML = '<div style="font-size:12px;color:#777">لا توجد منتجات حالياً</div>';
+  return;
+ }
+ products.forEach(p=>{
+  const row = document.createElement("div");
+  row.className = "item-row";
+  row.innerHTML = `<span><b>${escapeHtml(p.name)}</b> (${p.price} ج)</span>`;
+  
+  const delBtn = document.createElement("button");
+  delBtn.className = "del-btn";
+  delBtn.textContent = "حذف 🗑️";
+  delBtn.onclick = () => deleteProduct(p.id, p.name);
+  
+  row.appendChild(delBtn);
+  list.appendChild(row);
+ });
+}
+
+function deleteProduct(id, name){
+ if(confirm(`هل أنت متأكد من حذف المنتج: "${name}"؟`)){
+  db.ref("store/products/" + id).remove().then(()=>{
+   alert("تم حذف المنتج بنجاح 🗑️");
+   renderAdminProducts();
+  }).catch(()=>alert("حدث خطأ أثناء الحذف"));
+ }
+}
+
 function filterProducts(){
  const q=document.getElementById("searchBox").value.trim().toLowerCase();
  render(products.filter(p=>String(p.name).toLowerCase().includes(q)),"productsGrid");
@@ -338,11 +412,10 @@ function openProduct(id){
  if(!selectedProduct)return;
  document.getElementById("productInfo").textContent=selectedProduct.name+" - "+selectedProduct.price+" جنيه";
 
- // تكوين دوائر الألوان
  const colorContainer = document.getElementById("colorPickerContainer");
  colorContainer.innerHTML="";
  const colors = (selectedProduct.colors || "#000, #dfb9b2, #eadccd").split(",").map(x=>x.trim());
- chosenColor = colors[0]; // اللون الافتراضي أول واحد
+ chosenColor = colors[0];
 
  colors.forEach((col, index)=>{
   const circle = document.createElement("div");
@@ -412,7 +485,6 @@ function checkout(){
  const total=cart.reduce((s,p)=>s+p.price*p.qty,0);
  const orderId="MOMO"+Date.now();
  
- // خصم الكمية من المخزون وتحديثها في فايربيس
  cart.forEach(cartItem => {
   const prod = products.find(p => p.id === cartItem.id);
   if(prod) {
@@ -449,47 +521,4 @@ function addProduct(){
  const stock=Number(document.getElementById("inStock").value);
  const colors=document.getElementById("inColors").value.trim();
  const sizes=document.getElementById("inSizes").value.trim();
- const fileInput=document.getElementById("inImgFile").files[0];
-
- if(!name||!price||price<=0){alert("اكتب اسم المنتج والسعر");return}
-
- if(fileInput){
-  const reader=new FileReader();
-  reader.onload=function(e){
-   saveProductToFirebase(name,price,stock,colors,sizes,e.target.result);
-  };
-  reader.readAsDataURL(fileInput);
- } else {
-  alert("اختر صورة المنتج من جهازك");
- }
-}
-
-function saveProductToFirebase(name,price,stock,colors,sizes,img){
- const id=Date.now();
- db.ref("store/products/"+id).set({id,name,price,stock,colors,sizes,img})
- .then(()=>{
-  alert("تم إضافة المنتج والمخزون بنجاح ❤️");
-  ["inName","inPrice","inStock","inColors","inSizes","inImgFile"].forEach(x=>document.getElementById(x).value="");
- }).catch(()=>alert("خطأ في الحفظ"));
-}
-
-function saveVideoFile(){
- const fileInput=document.getElementById("videoFile").files[0];
- if(!fileInput){alert("اختر الفيديو");return}
- const reader=new FileReader();
- reader.onload=function(e){
-  db.ref("store/heroVideo").set(e.target.result).then(()=>{
-   alert("تم حفظ الفيديو بنجاح 🎥");
-  });
- };
- reader.readAsDataURL(fileInput);
-}
-
-function contactStore(){window.open("https://wa.me/"+STORE_PHONE,"_blank")}
-function goHome(){window.scrollTo({top:0,behavior:"smooth"})}
-
-updateCartCount();
-</script>
-</body>
- </html>
- 
+ const fileInput=document.getElementById("inImgF
