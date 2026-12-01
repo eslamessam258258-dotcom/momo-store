@@ -18,7 +18,6 @@ var cur="الكل";
 var sizes=["S","M","L","XL","2XL","3XL"];
 var DEF=[];
 try{localStorage["removeItem"]("momo_deleted");localStorage["removeItem"]("momo_backup")}catch(e){}
-var deletedIds=[];
 function isDeleted(id){return false}
 var P=DEF["slice"]();
 var cart=[];try{cart=JSON["parse"](localStorage["getItem"]("c")||"[]")}catch(e){}
@@ -26,7 +25,6 @@ var favs=[];try{favs=JSON["parse"](localStorage["getItem"]("f")||"[]")}catch(e){
 var sel={};var taps=0;
 function col(n){var m={"زيتي":"#5a6b3f","اسود":"#222","بيج":"#e8d5b5","ابيض":"#fff","وردي":"#f8a5c2","موف":"#8e6bb8","بني":"#8b5a2b","نبيتي":"#7a1f2b"};return m[n]||"#ccc"}
 function toast(t){var e=$("toast");e["innerText"]=t;e["classList"]["add"]("show");setTimeout(function(){e["classList"]["remove"]("show")},2000)}
-function saveBackup(){}
 function saveStockToCloud(p){if(window["fbOK"]&&p["_key"]&&window["fbSet"]){try{var copy={};for(var k in p){if(k!=="_key")copy[k]=p[k]};window["fbSet"](window["fbRef"](window["fbDB"],"products/"+p["_key"]),copy)}catch(e){}}}
 function go(p){$("home")["style"]["display"]=p=="home"?"block":"none";["shop","fav","cart","me"]["forEach"](function(x){$(x)["classList"]["toggle"]("show",x==p)});["bHome","bShop","bFav","bCart","bMe"]["forEach"](function(x){$(x)["classList"]["remove"]("on")});var m={home:"bHome",shop:"bShop",fav:"bFav",cart:"bCart",me:"bMe"};if(m[p])$(m[p])["classList"]["add"]("on");if(p=="shop")showShop();if(p=="fav")showFav();if(p=="cart")showCart();window["scrollTo"](0,0)}
 function tap(){taps++;if(taps>=5){taps=0;openPin()}setTimeout(function(){taps=0},2000)}
@@ -88,4 +86,4 @@ window["fbDB"]=db;window["fbSet"]=set;window["fbPush"]=push;window["fbRef"]=ref;
 onValue(ref(db,"products"),function(snap){
 var val=snap["val"]();
 if(val&&Object["keys"](val)["length"]){
-var cloud=Object["keys"](val)["map"](function(k){var o=val[k];o["_k
+var cloud=Object["keys"](val)["map"](function(k){var o=val[k];o["_key"]=k;if(o["stock"]===undefined||o["stock"
